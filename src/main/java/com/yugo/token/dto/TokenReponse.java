@@ -1,0 +1,19 @@
+package com.yugo.token.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.UUID;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class TokenReponse {
+    private UUID userId;
+    private String message;
+    private long timestamp = System.currentTimeMillis();
+
+
+
+}
