@@ -7,7 +7,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class YugoTokenApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(YugoTokenApplication.class, args);
+        SpringApplication application = new SpringApplication(YugoTokenApplication.class);
+        application.addInitializers(new DotEnvInitializer());
+        application.run(args);
     }
 
 }
