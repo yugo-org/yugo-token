@@ -32,7 +32,7 @@ public class TokenController {
     }
 
     @PostMapping("/generate")
-    public ResponseEntity<TokenReponse> generateToken(@Valid @RequestBody TokenGenerateRequest request) {
+    public ResponseEntity<TokenReponse> generateTapToken(@Valid @RequestBody TokenGenerateRequest request) {
         try {
             TapDevice device = deviceService.getDeviceById(request.getDeviceId());
 
