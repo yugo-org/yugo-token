@@ -1,0 +1,31 @@
+package com.yugo.token.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.UUID;
+
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class TokenGenerateRequest {
+
+    @NotNull
+    private UUID userId;
+
+    @NotBlank
+    private String deviceId;
+
+    // privateKeyPem usually NOT here for prod!
+    @NotBlank
+    private String privateKeyPem;
+
+    private long validityInSeconds = 300; // default 5 minutes
+
+
+
+}
