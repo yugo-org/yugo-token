@@ -6,6 +6,7 @@ import com.yugo.token.model.TapDevice;
 import com.yugo.token.service.DeviceService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 public class DeviceController {
 
     private final DeviceService deviceService;
+    private final StringRedisTemplate redisTemplate;
+
 
     @PostMapping("/register")
     public ResponseEntity<DeviceResponse> registerDevice(@Valid @RequestBody DeviceRegisterRequest request) {
@@ -24,8 +27,7 @@ public class DeviceController {
                 device.getPublicKey(),
                 device.getCurveType(),
                 device.isActive(),
-                device.getStatusMessage(),
-                "Device registered successfully"
+                device.getStatusMessage()
         ));
     }
 
@@ -37,8 +39,17 @@ public class DeviceController {
                 device.getPublicKey(),
                 device.getCurveType(),
                 device.isActive(),
-                "Device is active",
-                "deviceService.generateQrCode(device.getDeviceId(), device.getPublicKey()"
+                "Device is active"
         ));
     }
+
+
+    @GetMapping("/internal/device/{deviceId}/private-key")
+    public ResponseEntity<String> getPrivateKey(@PathVariable String deviceId) {
+        String key = redisTemplate.opsForValue().get("device:privateKey:" + deviceId);
+
+        if (key == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(key);
+    }
+
 }
