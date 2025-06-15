@@ -11,6 +11,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class TokenReponse {
     private UUID userId;
+
     private String message;
     private long timestamp = System.currentTimeMillis();
 
