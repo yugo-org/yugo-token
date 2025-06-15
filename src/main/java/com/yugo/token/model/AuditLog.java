@@ -1,67 +1,50 @@
 package com.yugo.token.model;
 
-
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
+import lombok.*;
 
 import java.net.InetAddress;
 import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Builder
+@Table(name = "audit_logs")
+@IdClass(AuditLogId.class)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "audit_logs")
+@Builder
 public class AuditLog {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    @Column(columnDefinition = "uuid DEFAULT gen_random_uuid()")
-    private Long id;
+    @GeneratedValue
+    private UUID id;
 
-    @Column(name = "user_id", nullable = false, columnDefinition = "uuid")
+    @Id
+    @Column(name = "occurred_at", nullable = false)
+    private Instant occurredAt;
+
+    @Column(name = "user_id")
     private UUID userId;
 
-    @Column(name = "token_hash", columnDefinition = "BYTEA")
-    @JdbcTypeCode(SqlTypes.BINARY)
+    @Column(name = "token_hash")
     private byte[] tokenHash;
 
-    @Column(name = "event_type", nullable = false, length = 50)
+    @Column(name = "event_type", nullable = false)
     private String eventType;
 
-    @Column(name = "device_id", nullable = false, length = 100)
+    @Column(name = "device_id")
     private String deviceId;
 
     @Column(name = "success", nullable = false)
-    private Boolean success;
+    private boolean success = true;
 
-    @Column(name = "message", columnDefinition = "TEXT")
+    @Column(name = "message")
     private String message;
 
-    @Column(name = "client_ip",columnDefinition = "INET")
-    private InetAddress clintIp;
+    @Column(name = "client_ip")
+    private InetAddress clientIp;
 
-    @Column(columnDefinition = "JSONB")
+    @Column(name = "metadata", columnDefinition = "jsonb")
     private String metadata;
-
-    @Column(name = "occurred_at", updatable = false, nullable = false)
-    private Instant occurredAt;
-
-    @PrePersist
-    protected void onCreate() {
-            occurredAt = Instant.now();
-    }
-
-
-
-
-
-
 }

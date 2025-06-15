@@ -1,65 +1,65 @@
 package com.yugo.token.model;
 
-
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.locationtech.jts.geom.Point;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
 import java.util.UUID;
 
-@Data
 @Entity
-@Builder
+@Table(name = "tap_devices", indexes = {
+        @Index(name = "idx_tap_devices_location", columnList = "location"),
+        @Index(name = "idx_tap_devices_active", columnList = "is_active")
+})
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "tap_device")
+@Builder
 public class TapDevice {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    @Column(columnDefinition = "uuid DEFAULT gen_random_uuid()")
+    @GeneratedValue
     private UUID id;
 
-    @Column(name = "device_id", nullable = false, unique = true, length = 100)
+    @Column(name = "device_id", unique = true, nullable = false)
     private String deviceId;
 
-    @Column(name = "device_name", length = 100)
+    @Column(name = "device_name")
     private String deviceName;
 
-    @Column(columnDefinition = "geography(Point, 4326)", nullable = false)
+    @Column(name = "location", columnDefinition = "geography(POINT,4326)", nullable = false)
     private Point location;
 
     @Column(name = "public_key", nullable = false, columnDefinition = "TEXT")
     private String publicKey;
 
-    @Column(name = "curve_type", nullable = false, length = 50)
-    private String curveType;
+    @Column(name = "curve_type", nullable = false)
+    private String curveType = "P-256";
 
     @Column(name = "key_version", nullable = false)
-    private Integer keyVersion;
+    private int keyVersion = 1;
 
     @Column(name = "hsm_key_identifier")
     private String hsmKeyIdentifier;
 
     @Column(name = "is_active", nullable = false)
-    private Boolean isActive;
+    private boolean isActive;
 
-    @Column(name = "created_at", updatable = false, nullable = false)
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
     private Instant createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+    @UpdateTimestamp
+    @Column(name = "updated_at")
     private Instant updatedAt;
 
-    @PrePersist
-    protected void onCreate() {
-        createdAt = updatedAt = Instant.now();
-    }
 
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = Instant.now();
-    }
+    // Transient field for mock private key, not persisted in DB
+    @Transient
+    private String privateKeyPem;
+
+
 }
