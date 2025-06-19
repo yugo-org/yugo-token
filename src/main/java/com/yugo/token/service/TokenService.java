@@ -2,7 +2,7 @@ package com.yugo.token.service;
 
 import com.yugo.token.dto.TokenPayload;
 import com.yugo.token.exception.InvalidTokenException;
-import com.yugo.token.model.AuditLog;
+import com.yugo.token.exception.TokenGenerationException;
 import com.yugo.token.model.TapDevice;
 import com.yugo.token.model.UserToken;
 import com.yugo.token.repository.TapDeviceRepository;
@@ -43,13 +43,14 @@ public class TokenService {
                 throw new InvalidTokenException("Invalid token format");
             }
 
+
+
             String header = tokenParts[0];
             String payload = tokenParts[1];
             String signature = tokenParts[2];
 
-            // 2. Decode payload
-            String decodedPayload = new String(Base64.getUrlDecoder().decode(payload));
-            TokenPayload tokenPayload = TokenPayload.fromJson(decodedPayload);
+            TokenPayload tokenPayload = TokenPayload.fromJson(payload); // let fromJson decode
+            tokenPayload.validate();
 
             // 3. Check token expiration
             if (tokenPayload.getExp() < Instant.now().getEpochSecond()) {
@@ -64,6 +65,7 @@ public class TokenService {
 
             // 4. Check for replay attacks
             String nonceKey = "token_nonce:" + tokenPayload.getJti();
+
             if (Boolean.TRUE.equals(redisTemplate.hasKey(nonceKey))) {
                 auditService.logValidationFailure(
                         tokenPayload.getUserId(),
@@ -119,12 +121,11 @@ public class TokenService {
             ).orElseThrow(() -> new InvalidTokenException("Token not found in database"));
 
             // 9. Mark nonce as used
-            redisTemplate.opsForValue().set(
-                    nonceKey,
-                    "used",
-                    2,
-                    TimeUnit.MINUTES
-            );
+
+            long ttl = tokenPayload.getExp() - Instant.now().getEpochSecond();
+            redisTemplate.opsForValue().set(nonceKey, "used", ttl, TimeUnit.SECONDS);
+
+
 
             // 10. Log successful validation
             auditService.logValidationSuccess(
@@ -138,6 +139,50 @@ public class TokenService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, e.getMessage());
         }
     }
+
+    @Transactional
+    public String generateToken(UUID userId, String deviceId, long validityInSeconds) {
+        try {
+            // 1. Fetch the device
+            TapDevice device = tapDeviceRepository.findByDeviceId(deviceId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Device not found"));
+
+            if (!device.isActive()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Device is not active");
+            }
+
+            // Generate nonce here once
+            String nonce = UUID.randomUUID().toString();
+
+            // 2. Generate the token string
+            String rawToken = tokenGenerator.generateToken(device, userId, validityInSeconds, nonce );
+
+            // 3. Hash the token using SHA-256
+            byte[] tokenHash = hashUtils.sha256(rawToken);
+
+            // 4. Store in user_tokens table
+            UserToken userToken = UserToken.builder()
+                    .tokenHash(tokenHash)
+                    .userId(userId)
+                    .deviceId(deviceId)
+                    .issuedAt(Instant.now())
+                    .expiresAt(Instant.now().plusSeconds(validityInSeconds))
+                    .nonce(UUID.fromString(nonce))
+                    .build();
+
+            userTokenRepository.save(userToken);
+
+            // 5. Log success in audit logs
+            auditService.logValidationSuccess(userId, deviceId, tokenHash);
+
+            // 6. Return raw token to caller (mobile app/backend client)
+            return rawToken;
+        } catch (Exception e) {
+            log.error("Failed to generate token for user={} device={}", userId, deviceId, e);
+            throw new TokenGenerationException("Token generation failed");
+        }
+    }
+
 
 
 
