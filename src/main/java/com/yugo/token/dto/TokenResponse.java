@@ -9,7 +9,7 @@ import java.util.UUID;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class TokenReponse {
+public class TokenResponse {
     private UUID userId;
 
     private String message;
