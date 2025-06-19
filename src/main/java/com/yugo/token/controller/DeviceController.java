@@ -4,6 +4,7 @@ import com.yugo.token.dto.DeviceRegisterRequest;
 import com.yugo.token.dto.DeviceResponse;
 import com.yugo.token.model.TapDevice;
 import com.yugo.token.service.DeviceService;
+import com.yugo.token.util.DeviceHealthChecker;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -17,6 +18,7 @@ public class DeviceController {
 
     private final DeviceService deviceService;
     private final StringRedisTemplate redisTemplate;
+    private final DeviceHealthChecker deviceHealthChecker;
 
 
     @PostMapping("/register")
@@ -41,6 +43,13 @@ public class DeviceController {
                 device.isActive(),
                 "Device is active"
         ));
+    }
+
+    @GetMapping("/{deviceId}/health")
+    public ResponseEntity<String> getDeviceHealth(@PathVariable String deviceId) {
+        TapDevice device = deviceService.getDeviceById(deviceId);
+        String health = deviceHealthChecker.checkDeviceHealth(device);
+        return ResponseEntity.ok(health);
     }
 
 
