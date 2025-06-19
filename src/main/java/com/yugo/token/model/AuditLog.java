@@ -1,10 +1,14 @@
 package com.yugo.token.model;
 
+import com.vladmihalcea.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Type;
+
 
 import java.net.InetAddress;
 import java.time.Instant;
+import java.util.Map;
 import java.util.UUID;
 
 @Entity
@@ -45,6 +49,7 @@ public class AuditLog {
     @Column(name = "client_ip")
     private InetAddress clientIp;
 
+    @Type(JsonType.class)
     @Column(name = "metadata", columnDefinition = "jsonb")
-    private String metadata;
+    private Map<String, Object> metadata;
 }
