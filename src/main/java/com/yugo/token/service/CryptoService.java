@@ -21,6 +21,8 @@ public class CryptoService {
      * Generates an EC (ECDSA) key pair for the given curve name.
      * Defaults to P-256 (secp256r1) if no curveName is provided.
      */
+    // Note: This method uses BouncyCastle for named curves other than P-256.
+    //Testing only: on production key geenration is done by the device itself.
     public KeyPair generateEcdsaKeyPair(String curveName) {
         try {
             String curve = (curveName == null || curveName.isEmpty()) ? "secp256r1" : curveName;
