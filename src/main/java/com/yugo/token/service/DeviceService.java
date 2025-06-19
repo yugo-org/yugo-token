@@ -51,11 +51,6 @@ public class DeviceService {
 
         TapDevice savedDevice = tapDeviceRepository.save(device);
 
-        // Smart QR code generation
-        String qrUrl = qrCodeGenerator.generateDeviceQr(
-                savedDevice.getDeviceId(),
-                savedDevice.getPublicKey()
-        );
 
         return new DeviceResponse(
                 savedDevice.getDeviceId(),
