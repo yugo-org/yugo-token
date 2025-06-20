@@ -1,8 +1,15 @@
 
 services:
-  yugo-auth:
+  yugo-token:
     environment:
-      - DB_URL=jdbc:postgresql://auth-db:5432/yugo_token
+      - DB_URL=jdbc:postgresql://token-db:5432/yugo_token
+    command:
+      - /wait-for-it.sh
+      - token-db:5432
+      - --
+      - java
+      - -jar
+      - yugo-token.jar"]
     build:
       context: .
       dockerfile: Dockerfile
@@ -17,8 +24,8 @@ services:
     networks:
       - yugo-net
 
-  auth-db:
-    image: postgres:16-alpine
+  token-db:
+    image: postgis/postgis:16-3.4-alpine
     container_name: yugo-token-db
     restart: always
     environment:
@@ -26,13 +33,13 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - pgdata-auth:/var/lib/postgresql/data
+      - pgdata-token:/var/lib/postgresql/data
     ports:
-      - "5432:5432"
+      - "5434:5432"
     networks:
       - yugo-net
 
-  auth-redis:
+  token-redis:
     image: redis:7-alpine
     container_name: yugo-token-redis
     ports:
@@ -41,7 +48,7 @@ services:
       - yugo-net
 
 volumes:
-  pgdata-auth:
+  pgdata-token:
 
 networks:
   yugo-net:
