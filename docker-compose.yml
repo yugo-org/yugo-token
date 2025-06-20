@@ -1,0 +1,48 @@
+
+services:
+  yugo-auth:
+    environment:
+      - DB_URL=jdbc:postgresql://auth-db:5432/yugo_token
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: yugo-token
+    env_file:
+      - .env
+    ports:
+      - "8082:8082"
+    depends_on:
+      - token-db
+      - token-redis
+    networks:
+      - yugo-net
+
+  auth-db:
+    image: postgres:16-alpine
+    container_name: yugo-token-db
+    restart: always
+    environment:
+      POSTGRES_DB: yugo_token
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata-auth:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - yugo-net
+
+  auth-redis:
+    image: redis:7-alpine
+    container_name: yugo-token-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - yugo-net
+
+volumes:
+  pgdata-auth:
+
+networks:
+  yugo-net:
+    driver: bridge

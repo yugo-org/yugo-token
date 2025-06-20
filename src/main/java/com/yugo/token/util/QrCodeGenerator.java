@@ -7,9 +7,11 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Base64;
 
 @Component
 public class QrCodeGenerator {
@@ -17,21 +19,14 @@ public class QrCodeGenerator {
     @Value("${qrcode.output-dir:/tmp/qrcodes}")
     private String qrCodeOutputDir;
 
-    public String generateDeviceQr(String deviceId, String publicKey) {
+    public String generateBase64QrCode(String data) {
         try {
-            String content = String.format("yugo://device/%s?key=%s", deviceId, publicKey);
-            QRCodeWriter writer = new QRCodeWriter();
-            BitMatrix matrix = writer.encode(content, BarcodeFormat.QR_CODE, 200, 200);
-
-            Path dirPath = Paths.get(qrCodeOutputDir);
-            Files.createDirectories(dirPath); // Ensure directory exists
-
-            String path = String.format("%s/device_%s.png", qrCodeOutputDir, deviceId);
-            MatrixToImageWriter.writeToPath(matrix, "PNG", Paths.get(path));
-
-            return "/qrcodes/" + deviceId + ".png";
+            BitMatrix matrix = new QRCodeWriter().encode(data, BarcodeFormat.QR_CODE, 300, 300);
+            ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            MatrixToImageWriter.writeToStream(matrix, "PNG", stream);
+            return Base64.getEncoder().encodeToString(stream.toByteArray());
         } catch (Exception e) {
-            throw new RuntimeException("QR generation failed", e);
+            throw new RuntimeException("Failed to generate QR", e);
         }
     }
 }

@@ -1,4 +1,4 @@
-package com.yugo.token.dto;
+package com.yugo.token.dto.request;
 
 import lombok.Data;
 

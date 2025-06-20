@@ -9,7 +9,7 @@ import java.security.PrivateKey;
 
 @Service
 @RequiredArgsConstructor
-public class DeviceKeyStoreService {
+public class KeyStoreService {
 
     private final StringRedisTemplate redisTemplate;
     private final CryptoService cryptoService;
@@ -34,4 +34,12 @@ public class DeviceKeyStoreService {
     public boolean hasPrivateKey(String deviceId) {
         return Boolean.TRUE.equals(redisTemplate.hasKey(KEY_PREFIX + deviceId));
     }
+
+    protected PrivateKey getCentralPrivateKey() {
+        String globalKeyPem = redisTemplate.opsForValue().get("global:privateKey");
+        if (globalKeyPem == null) {
+            throw new IllegalStateException("Global private key not found in Redis");
+        }
+        Key key = cryptoService.fromPemFormat(globalKeyPem, false);
+        return (PrivateKey) cryptoService.fromPemFormat((cryptoService.toPemFormat(key, false)),false);}
 }

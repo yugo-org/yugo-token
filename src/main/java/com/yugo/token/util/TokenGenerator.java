@@ -3,7 +3,7 @@ package com.yugo.token.util;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yugo.token.exception.TokenGenerationException;
 import com.yugo.token.model.TapDevice;
-import com.yugo.token.service.DeviceKeyStoreService;
+import com.yugo.token.service.KeyStoreService;
 import lombok.RequiredArgsConstructor;
 import org.bouncycastle.asn1.*;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -23,7 +23,7 @@ public class TokenGenerator {
     static {
         Security.addProvider(new BouncyCastleProvider());
     }
-    private final DeviceKeyStoreService deviceKeyStoreService;
+    private final KeyStoreService deviceKeyStoreService;
     private final ObjectMapper objectMapper;
 
 

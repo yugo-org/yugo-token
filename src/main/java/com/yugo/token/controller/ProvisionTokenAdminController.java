@@ -1,18 +1,16 @@
 package com.yugo.token.controller;
 
 import com.yugo.token.service.ProvisionTokenService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.yugo.token.dto.ProvisionTokenCreateRequest;
-import com.yugo.token.dto.ProvisionTokenResponse;
+import com.yugo.token.dto.request.ProvisionTokenCreateRequest;
+import com.yugo.token.dto.response.ProvisionTokenResponse;
 import com.yugo.token.model.ProvisionToken;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 

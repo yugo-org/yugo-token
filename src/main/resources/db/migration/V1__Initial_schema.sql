@@ -33,7 +33,7 @@ CREATE TABLE user_tokens (
                              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                              CONSTRAINT token_hash_unique UNIQUE (token_hash),
                              CONSTRAINT no_raw_tokens CHECK (token_hash IS NOT NULL),
-                             CONSTRAINT reasonable_expiry CHECK (expires_at <= issued_at + INTERVAL '24 hours')
+                             CONSTRAINT reasonable_expiry CHECK (expires_at <= issued_at + INTERVAL '6 hours')
     );
 
 CREATE INDEX idx_user_tokens_validation ON user_tokens (token_hash, expires_at, device_id);

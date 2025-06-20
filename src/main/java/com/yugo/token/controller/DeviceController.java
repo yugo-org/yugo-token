@@ -1,7 +1,7 @@
 package com.yugo.token.controller;
 
-import com.yugo.token.dto.DeviceRegisterRequest;
-import com.yugo.token.dto.DeviceRegisterResponse;
+import com.yugo.token.dto.request.DeviceRegisterRequest;
+import com.yugo.token.dto.response.DeviceRegisterResponse;
 import com.yugo.token.model.TapDevice;
 import com.yugo.token.service.DeviceService;
 import com.yugo.token.util.DeviceHealthChecker;
@@ -9,7 +9,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

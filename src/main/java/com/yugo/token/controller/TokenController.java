@@ -1,9 +1,9 @@
 package com.yugo.token.controller;
 
-import com.yugo.token.dto.RevokeTokenRequest;
-import com.yugo.token.dto.TokenGenerateRequest;
-import com.yugo.token.dto.TokenResponse;
-import com.yugo.token.dto.TokenRequest;
+import com.yugo.token.dto.request.RevokeTokenRequest;
+import com.yugo.token.dto.request.TokenGenerateRequest;
+import com.yugo.token.dto.response.TokenResponse;
+import com.yugo.token.dto.request.TokenRequest;
 import com.yugo.token.service.RevocationService;
 import com.yugo.token.service.TokenService;
 import jakarta.validation.Valid;
@@ -57,13 +57,6 @@ public class TokenController {
         revocationService.revokeToken(request.getToken(), request.getUserId(), request.getDeviceId(), null, null);
         return ResponseEntity.ok("Token revoked successfully.");
     }
-
-//    @GetMapping("/qr/{userId}")
-//    public ResponseEntity<String> getQrCode(@PathVariable UUID userId) {
-//        String qrCode = tokenService.generateQrCode(userId);
-//        return ResponseEntity.ok(qrCode);
-//    }
-
 
 
     @GetMapping("/debug/redis/nonce")

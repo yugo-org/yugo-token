@@ -27,7 +27,7 @@ public class DeviceService {
     private final QrCodeGenerator qrCodeGenerator;
 
     private final CryptoService cryptoService; // for mock use case
-    private final DeviceKeyStoreService deviceKeyStoreService;
+    private final KeyStoreService deviceKeyStoreService;
 
     private final ProvisionTokenRepository provisionTokenRepository;
 

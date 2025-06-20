@@ -1,4 +1,4 @@
-package com.yugo.token.dto;
+package com.yugo.token.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

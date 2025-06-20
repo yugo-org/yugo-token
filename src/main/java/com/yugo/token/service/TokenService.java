@@ -1,5 +1,7 @@
 package com.yugo.token.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yugo.token.dto.response.QrCodeResponse;
 import com.yugo.token.dto.TokenPayload;
 import com.yugo.token.exception.InvalidTokenException;
 import com.yugo.token.exception.TokenGenerationException;
@@ -8,6 +10,7 @@ import com.yugo.token.model.UserToken;
 import com.yugo.token.repository.TapDeviceRepository;
 import com.yugo.token.repository.UserTokenRepository;
 import com.yugo.token.util.HashUtils;
+import com.yugo.token.util.QrCodeGenerator;
 import com.yugo.token.util.TokenGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +22,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.Base64;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -33,6 +38,9 @@ public class TokenService {
     private final RedisTemplate<String, String> redisTemplate;
     private final HashUtils hashUtils;
     private final TokenGenerator tokenGenerator;
+    private final QrCodeGenerator qrGenerator; // utility class for QR code generation
+    private final ObjectMapper objectMapper;
+
 
     @Transactional
     public UUID validateToken(String rawToken, String deviceId) {
@@ -181,7 +189,14 @@ public class TokenService {
             log.error("Failed to generate token for user={} device={}", userId, deviceId, e);
             throw new TokenGenerationException("Token generation failed");
         }
+
+
     }
+
+
+
+
+
 
 
 
