@@ -42,6 +42,13 @@ public class GlobalExceptionHandler {
             .status(ex.getStatusCode())
             .body(new ErrorResponse(ex.getReason()));
   }
+  @ExceptionHandler(DeviceAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleDeviceAlreadyExistsException(DeviceAlreadyExistsException ex) {
+        return ResponseEntity
+                .status(HttpStatus.ALREADY_REPORTED)
+                .body(new ErrorResponse(ex.getMessage()));
+    }
+
 
   public record ErrorResponse(String message) {}
 }
