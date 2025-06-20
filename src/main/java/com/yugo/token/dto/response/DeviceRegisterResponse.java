@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class DeviceResponse {
+public class DeviceRegisterResponse {
     private String deviceId;
     private String publicKey;
     private String curveType;
