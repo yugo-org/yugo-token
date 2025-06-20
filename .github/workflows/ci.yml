@@ -50,7 +50,8 @@ jobs:
         run: ./mvnw clean verify -Dspring.profiles.active=test
 
       - name: Run database migrations
-        run: ./mvnw flyway:migrate -Dspring.profiles.active=test
+        run: ./mvnw flyway:migrate -Dflyway.url=jdbc:postgresql://localhost:5432/yugo -Dflyway.user=test -Dflyway.password=test
+
 
       - name: Upload Surefire reports
         if: always()
