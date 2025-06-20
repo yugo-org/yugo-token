@@ -58,6 +58,13 @@ public class TokenController {
         return ResponseEntity.ok("Token revoked successfully.");
     }
 
+//    @GetMapping("/qr/{userId}")
+//    public ResponseEntity<String> getQrCode(@PathVariable UUID userId) {
+//        String qrCode = tokenService.generateQrCode(userId);
+//        return ResponseEntity.ok(qrCode);
+//    }
+
+
 
     @GetMapping("/debug/redis/nonce")
     public ResponseEntity<?> checkNonce(@RequestParam String jti) {
