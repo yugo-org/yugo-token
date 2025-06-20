@@ -1,5 +1,6 @@
 package com.yugo.token.service;
 
+import com.yugo.token.util.TokenGenerator;
 import lombok.extern.slf4j.Slf4j;
 import org.bouncycastle.jce.ECNamedCurveTable;
 import org.bouncycastle.jce.spec.ECNamedCurveParameterSpec;
@@ -12,6 +13,8 @@ import java.security.*;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
+
+import static com.yugo.token.util.TokenGenerator.convertConcatToDER;
 
 @Service
 @Slf4j
@@ -72,8 +75,11 @@ public class CryptoService {
             Signature ecdsaVerify = Signature.getInstance("SHA256withECDSA");
             ecdsaVerify.initVerify(publicKey);
             ecdsaVerify.update(payload.getBytes(StandardCharsets.UTF_8));
+            byte[] derSignature = convertConcatToDER(signatureBytes);
+            return ecdsaVerify.verify(derSignature);
 
-            return ecdsaVerify.verify(signatureBytes);
+
+
         } catch (Exception e) {
             log.error("ECDSA verification failed", e);
             return false;

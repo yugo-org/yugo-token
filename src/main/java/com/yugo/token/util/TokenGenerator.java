@@ -5,18 +5,17 @@ import com.yugo.token.exception.TokenGenerationException;
 import com.yugo.token.model.TapDevice;
 import com.yugo.token.service.DeviceKeyStoreService;
 import lombok.RequiredArgsConstructor;
+import org.bouncycastle.asn1.*;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.springframework.stereotype.Component;
 
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
-import org.bouncycastle.asn1.ASN1InputStream;
-import org.bouncycastle.asn1.ASN1Sequence;
-import org.bouncycastle.asn1.ASN1Integer;
 
 @Component
 @RequiredArgsConstructor
@@ -109,6 +108,26 @@ public class TokenGenerator {
             return concat;
         }
     }
+    public static byte[] convertConcatToDER(byte[] concatSignature) throws Exception {
+        if (concatSignature.length != 64) {
+            throw new IllegalArgumentException("Invalid ECDSA signature length: expected 64 bytes (r + s)");
+        }
+
+        byte[] rBytes = new byte[32];
+        byte[] sBytes = new byte[32];
+        System.arraycopy(concatSignature, 0, rBytes, 0, 32);
+        System.arraycopy(concatSignature, 32, sBytes, 0, 32);
+
+        BigInteger r = new BigInteger(1, rBytes);
+        BigInteger s = new BigInteger(1, sBytes);
+
+        ASN1EncodableVector vector = new ASN1EncodableVector();
+        vector.add(new ASN1Integer(r));
+        vector.add(new ASN1Integer(s));
+        DERSequence seq = new DERSequence(vector);
+        return seq.getEncoded();
+    }
+
 
 
     private static byte[] ensureFixedLength(byte[] src, int length) {

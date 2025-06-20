@@ -34,6 +34,7 @@ public class TokenPayload {
             payload.setIat(raw.iat);
             payload.setExp(raw.exp);
             payload.setDid(raw.did);
+            payload.setNonce(raw.nonce);
             return payload;
         } catch (Exception e) {
             log.error("Failed to parse token payload. Base64: {}", base64Payload, e);
@@ -42,7 +43,7 @@ public class TokenPayload {
     }
 
     public void validate() {
-        if (userId == null || jti == null || did == null || exp <= iat) {
+        if (userId == null || jti == null || did == null || exp <= iat || nonce == null) {
             throw new IllegalArgumentException("Invalid token payload");
         }
     }

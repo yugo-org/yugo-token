@@ -64,9 +64,9 @@ public class TokenService {
             }
 
             // 4. Check for replay attacks
-            String nonceKey = "token_nonce:" + tokenPayload.getJti();
+            String nonceKey = "token_nonce:" + tokenPayload.getNonce();
 
-            if (Boolean.TRUE.equals(redisTemplate.hasKey(nonceKey))) {
+            if (redisTemplate.hasKey(nonceKey)) {
                 auditService.logValidationFailure(
                         tokenPayload.getUserId(),
                         deviceId,
