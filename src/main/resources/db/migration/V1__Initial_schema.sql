@@ -57,6 +57,19 @@ CREATE TABLE audit_logs (
 -- Create default partition
 CREATE TABLE audit_logs_default PARTITION OF audit_logs DEFAULT;
 
+CREATE TABLE device_provision_tokens (
+                                         token UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                                         description TEXT,
+                                         created_by UUID,
+                                         created_at TIMESTAMP DEFAULT now(),
+                                         expires_at TIMESTAMP NOT NULL,
+                                         used BOOLEAN DEFAULT FALSE,
+                                         used_at TIMESTAMP,
+                                         assigned_device_id UUID REFERENCES tap_devices(id)
+);
+
+
+
 -- Function to create monthly partitions
 CREATE OR REPLACE FUNCTION create_audit_partitions()
 RETURNS VOID AS $$
