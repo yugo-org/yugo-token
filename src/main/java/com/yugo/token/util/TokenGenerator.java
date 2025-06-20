@@ -14,6 +14,9 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
+import org.bouncycastle.asn1.ASN1InputStream;
+import org.bouncycastle.asn1.ASN1Sequence;
+import org.bouncycastle.asn1.ASN1Integer;
 
 @Component
 @RequiredArgsConstructor
@@ -64,7 +67,10 @@ public class TokenGenerator {
             signature.update(signingInput.getBytes(StandardCharsets.UTF_8));
             byte[] signatureBytes = signature.sign();
 
-            String signaturePart = Base64.getUrlEncoder().withoutPadding().encodeToString(signatureBytes);
+
+            byte[] rawSignature = convertDERToConcat(signatureBytes);
+            String signaturePart = Base64.getUrlEncoder().withoutPadding().encodeToString(rawSignature);
+
 
             return signingInput + "." + signaturePart;
         }catch (Exception e){
@@ -83,4 +89,39 @@ public class TokenGenerator {
         KeyFactory keyFactory = KeyFactory.getInstance("EC");
         return keyFactory.generatePrivate(keySpec);
     }
+
+
+
+
+    public static byte[] convertDERToConcat(byte[] derSignature) throws Exception {
+        try (ASN1InputStream asn1InputStream = new ASN1InputStream(derSignature)) {
+            ASN1Sequence sequence = (ASN1Sequence) asn1InputStream.readObject();
+            ASN1Integer rAsn1 = (ASN1Integer) sequence.getObjectAt(0);
+            ASN1Integer sAsn1 = (ASN1Integer) sequence.getObjectAt(1);
+
+            byte[] r = ensureFixedLength(rAsn1.getValue().toByteArray(), 32);
+            byte[] s = ensureFixedLength(sAsn1.getValue().toByteArray(), 32);
+
+            byte[] concat = new byte[64];
+            System.arraycopy(r, 0, concat, 0, 32);
+            System.arraycopy(s, 0, concat, 32, 32);
+
+            return concat;
+        }
+    }
+
+
+    private static byte[] ensureFixedLength(byte[] src, int length) {
+        if (src.length == length) return src;
+        byte[] dst = new byte[length];
+        if (src.length > length) {
+            // truncate leading zero if oversized
+            System.arraycopy(src, src.length - length, dst, 0, length);
+        } else {
+            // left pad with zeroes
+            System.arraycopy(src, 0, dst, length - src.length, src.length);
+        }
+        return dst;
+    }
+
 }

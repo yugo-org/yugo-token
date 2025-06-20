@@ -4,7 +4,6 @@ import com.yugo.token.dto.RevokeTokenRequest;
 import com.yugo.token.dto.TokenGenerateRequest;
 import com.yugo.token.dto.TokenResponse;
 import com.yugo.token.dto.TokenRequest;
-import com.yugo.token.service.DeviceService;
 import com.yugo.token.service.RevocationService;
 import com.yugo.token.service.TokenService;
 import jakarta.validation.Valid;
@@ -22,15 +21,8 @@ import java.util.UUID;
 public class TokenController {
 
     private final TokenService tokenService;
-    private final DeviceService deviceService;
     private final RevocationService revocationService;
     private final RedisTemplate<String, String> redisTemplate;
-
-    @PostMapping("/validate")
-    public ResponseEntity<TokenResponse> validateToken(@RequestBody TokenRequest request) {
-        UUID userId = tokenService.validateToken(request.getToken(), request.getDeviceId());
-        return ResponseEntity.ok(new TokenResponse(userId, "Token Validated Successfully", System.currentTimeMillis()));
-    }
 
     @PostMapping("/generate")
     public ResponseEntity<TokenResponse> generateTapToken(@Valid @RequestBody TokenGenerateRequest request) {
@@ -52,6 +44,14 @@ public class TokenController {
         }
     }
 
+
+    @PostMapping("/validate")
+    public ResponseEntity<TokenResponse> validateToken(@RequestBody TokenRequest request) {
+        UUID userId = tokenService.validateToken(request.getToken(), request.getDeviceId());
+        return ResponseEntity.ok(new TokenResponse(userId, "Token Validated Successfully", System.currentTimeMillis()));
+    }
+
+
     @PostMapping("/revoke")
     public ResponseEntity<String> revokeToken(@RequestBody RevokeTokenRequest request) {
         revocationService.revokeToken(request.getToken(), request.getUserId(), request.getDeviceId(), null, null);
@@ -63,6 +63,11 @@ public class TokenController {
     public ResponseEntity<?> checkNonce(@RequestParam String jti) {
         String key = "token_nonce:" + jti;
         String value = redisTemplate.opsForValue().get(key);
+        if(value != null) {
+            value = "Nonce exists: " + value;
+        } else {
+            value = "Nonce not found for JTI: " + jti;
+        }
         return ResponseEntity.ok(Map.of("value", value));
     }
 
