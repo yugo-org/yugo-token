@@ -194,6 +194,10 @@
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
                 <version>9.16.0</version>
+                <configuration>
+                    <baselineOnMigrate>true</baselineOnMigrate>
+                </configuration>
+
             </plugin>
         </plugins>
     </build>
