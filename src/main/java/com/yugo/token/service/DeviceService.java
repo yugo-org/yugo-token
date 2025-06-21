@@ -9,7 +9,6 @@ import com.yugo.token.model.TapDevice;
 import com.yugo.token.repository.ProvisionTokenRepository;
 import com.yugo.token.repository.TapDeviceRepository;
 import com.yugo.token.util.GeoUtils;
-import com.yugo.token.util.QrCodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +23,6 @@ public class DeviceService {
 
     private final TapDeviceRepository tapDeviceRepository;
     private final GeoUtils geoUtils;
-    private final QrCodeGenerator qrCodeGenerator;
 
     private final CryptoService cryptoService; // for mock use case
     private final KeyStoreService deviceKeyStoreService;
