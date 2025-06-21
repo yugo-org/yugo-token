@@ -5,6 +5,10 @@ import com.yugo.token.dto.response.DeviceRegisterResponse;
 import com.yugo.token.model.TapDevice;
 import com.yugo.token.service.DeviceService;
 import com.yugo.token.util.DeviceHealthChecker;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -21,6 +25,21 @@ public class DeviceController {
     private final DeviceHealthChecker deviceHealthChecker;
 
     @PostMapping("/register")
+    @Operation(
+            summary = "Register a new device",
+            description = "Registers a new device and returns its details.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Device registered successfully",
+                            content = @Content(schema = @Schema(implementation = DeviceRegisterResponse.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid request"
+                    )
+            }
+    )
     public ResponseEntity<DeviceRegisterResponse> registerDevice(@Valid @RequestBody DeviceRegisterRequest request) {
         var device = deviceService.registerDevice(request);
         return ResponseEntity.ok(new DeviceRegisterResponse(
@@ -33,6 +52,21 @@ public class DeviceController {
     }
 
     @GetMapping("/{deviceId}")
+    @Operation(
+            summary = "Get device details",
+            description = "Retrieves details of a device by its ID.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Device details",
+                            content = @Content(schema = @Schema(implementation = DeviceRegisterResponse.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Device not found"
+                    )
+            }
+    )
     public ResponseEntity<DeviceRegisterResponse> getDevice(@PathVariable String deviceId) {
         TapDevice device = deviceService.getDeviceById(deviceId);
         return ResponseEntity.ok(new DeviceRegisterResponse(
@@ -45,6 +79,20 @@ public class DeviceController {
     }
     @DeleteMapping("/{deviceId}")
 //    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
+    @Operation(
+            summary = "Delete a device",
+            description = "Deletes a device by its ID.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Device deleted successfully"
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Device not found"
+                    )
+            }
+    )
     public ResponseEntity<String> deleteDevice(@PathVariable String deviceId) {
         boolean deleted = deviceService.deleteDevice(deviceId);
         if (deleted) {
@@ -55,6 +103,20 @@ public class DeviceController {
     }
 
     @GetMapping("/{deviceId}/health")
+    @Operation(
+            summary = "Get device health",
+            description = "Checks and returns the health status of a device.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Device health status"
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Device not found"
+                    )
+            }
+    )
     public ResponseEntity<String> getDeviceHealth(@PathVariable String deviceId) {
         TapDevice device = deviceService.getDeviceById(deviceId);
         String health = deviceHealthChecker.checkDeviceHealth(device);
@@ -63,6 +125,20 @@ public class DeviceController {
     // Endpoint to get the private key of a device only for internal use
 //    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
     @GetMapping("/internal/device/{deviceId}/private-key")
+    @Operation(
+            summary = "Get device private key (internal use)",
+            description = "Retrieves the private key of a device. Internal use only.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Device private key"
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Private key not found"
+                    )
+            }
+    )
     public ResponseEntity<String> getPrivateKey(@PathVariable String deviceId) {
         String key = redisTemplate.opsForValue().get("device:privateKey:" + deviceId);
 

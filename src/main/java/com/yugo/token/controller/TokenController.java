@@ -7,6 +7,10 @@ import com.yugo.token.dto.request.TokenRequest;
 import com.yugo.token.service.CryptoService;
 import com.yugo.token.service.RevocationService;
 import com.yugo.token.service.TokenService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -27,7 +31,23 @@ public class TokenController {
     private final RedisTemplate<String, String> redisTemplate;
     private final CryptoService cryptoService;
 
+
     @PostMapping("/generate")
+    @Operation(
+            summary = "Generate a new tap token",
+            description = "Generates a new token for the given user and device.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Token generated successfully",
+                            content = @Content(schema = @Schema(implementation = TokenResponse.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid request or token generation failed"
+                    )
+            }
+    )
     public ResponseEntity<TokenResponse> generateTapToken(@Valid @RequestBody TokenGenerateRequest request) {
         try {
             // Use high-level service, no manual device fetch or signing here
@@ -49,6 +69,21 @@ public class TokenController {
 
 
     @PostMapping("/validate")
+    @Operation(
+            summary = "Validate a token",
+            description = "Validates the provided token for the given device.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Token validated successfully",
+                            content = @Content(schema = @Schema(implementation = TokenResponse.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid token or request"
+                    )
+            }
+    )
     public ResponseEntity<TokenResponse> validateToken(@RequestBody TokenRequest request) {
         UUID userId = tokenService.validateToken(request.getToken(), request.getDeviceId());
         return ResponseEntity.ok(new TokenResponse(userId, "Token Validated Successfully", System.currentTimeMillis()));
@@ -56,6 +91,20 @@ public class TokenController {
 
 
     @PostMapping("/revoke")
+    @Operation(
+            summary = "Revoke a token",
+            description = "Revokes the specified token for a user and device.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Token revoked successfully"
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid request"
+                    )
+            }
+    )
     public ResponseEntity<String> revokeToken(@RequestBody RevokeTokenRequest request) {
         revocationService.revokeToken(request.getToken(), request.getUserId(), request.getDeviceId(), null, null);
         return ResponseEntity.ok("Token revoked successfully.");
@@ -63,6 +112,16 @@ public class TokenController {
 
 
     @GetMapping("/debug/redis/nonce")
+    @Operation(
+            summary = "Check nonce in Redis",
+            description = "Checks if a nonce exists in Redis for the given JTI.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Nonce check result"
+                    )
+            }
+    )
     public ResponseEntity<?> checkNonce(@RequestParam String jti) {
         String key = "token_nonce:" + jti;
         String value = redisTemplate.opsForValue().get(key);
