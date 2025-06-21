@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/tokens")
+@RequestMapping("/api/token/trip")
 @RequiredArgsConstructor
 public class TokenController {
 

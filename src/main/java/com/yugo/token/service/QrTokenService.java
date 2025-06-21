@@ -97,11 +97,11 @@ public class QrTokenService {
 
             auditService.logValidationSuccess(qrPayload.getUid(), "QR-SCAN", hash);
             return qrPayload.getUid();
-        } catch (InvalidTokenException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, e.getMessage());
+        } catch (RuntimeException e) {
+            throw new InvalidTokenException( e.getMessage());
         } catch (Exception e) {
             log.warn("QR token validation error: {}", e.getMessage());
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "QR token validation failed");
+            throw new InvalidTokenException(e.getMessage());
         }
     }
 }

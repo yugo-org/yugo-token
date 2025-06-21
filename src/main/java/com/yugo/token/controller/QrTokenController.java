@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/qr/token")
+@RequestMapping("/api/token/qr")
 @RequiredArgsConstructor
 public class QrTokenController {
 
