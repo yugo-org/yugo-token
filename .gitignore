@@ -33,3 +33,8 @@ build/
 .vscode/
 
 .env
+
+
+# Never commit dev keys
+src/main/resources/keys
+
