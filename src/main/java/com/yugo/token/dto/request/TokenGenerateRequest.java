@@ -1,5 +1,6 @@
 package com.yugo.token.dto.request;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -14,16 +15,20 @@ import java.util.UUID;
 @NoArgsConstructor
 public class TokenGenerateRequest {
 
-    @NotNull
+    @Schema(description = "Unique ID of the user", required = true, example = "123e4567-e89b-12d3-a456-426614174000")
+    @NotNull(message = "User ID cannot be null")
     private UUID userId;
 
-    @NotBlank
+    @Schema(description = "Device ID for which the token is generated", required = true, example = "tap-device-123")
+    @NotBlank(message = "Device ID cannot be blank")
     private String deviceId;
 
     // privateKeyPem usually NOT here for prod!
+    @Schema(description = "Private key in PEM format for signing the token, should not be here in prod", required = true)
     @NotBlank
     private String privateKeyPem;
 
+    @Schema(description = "Validity period of the token in seconds", example = "300")
     private long validityInSeconds = 300; // default 5 minutes
 
 
