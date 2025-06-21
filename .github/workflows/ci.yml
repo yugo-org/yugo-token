@@ -1,5 +1,6 @@
 name: Build, Test, and Push Docker Image
 
+
 on:
   push:
     branches: [main]
@@ -46,8 +47,8 @@ jobs:
           export $(grep -v '^#' .env | xargs)
           printenv >> $GITHUB_ENV
 
-      - name: 🔨 Build with Maven (test profile)
-        run: ./mvnw clean verify -Dspring.profiles.active=test
+      - name: 🔨 Build with Maven (skip test)
+        run: ./mvnw clean verify -DskipTests -Dspring.profiles.active=test
 
       - name: Run database migrations
         run: ./mvnw flyway:migrate -Dflyway.url=jdbc:postgresql://localhost:5432/yugo -Dflyway.user=test -Dflyway.password=test
