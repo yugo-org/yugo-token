@@ -2,6 +2,7 @@ package com.yugo.token.dto;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yugo.token.exception.InvalidTokenException;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -11,12 +12,25 @@ import java.util.UUID;
 @Data
 @Slf4j
 public class TokenPayload {
-    private UUID userId;       // sub
-    private String jti;        // token id
-    private long iat;          // issued at (epoch seconds)
-    private long exp;          // expires at (epoch seconds)
-    private String did;        // device id
+
+    @Schema(description = "UUID of the user (subject)", required = true, format = "uuid")
+    private UUID userId;
+
+    @Schema(description = "Token ID (JWT ID)", required = true)
+    private String jti;
+
+    @Schema(description = "Issued at timestamp (epoch seconds)", required = true, example = "1717430400")
+    private long iat;
+
+    @Schema(description = "Expiration timestamp (epoch seconds)", required = true, example = "1717434000")
+    private long exp;
+
+    @Schema(description = "Device ID", required = true)
+    private String did;
+
+    @Schema(description = "Random nonce for replay protection", required = true)
     private String nonce;
+
 
     private static final ObjectMapper mapper = new ObjectMapper();
 
