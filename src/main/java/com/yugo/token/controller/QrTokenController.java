@@ -52,4 +52,5 @@ public class QrTokenController {
         UUID uid = qrTokenService.validateQrToken(token);
         return ResponseEntity.ok(Map.of("status", "valid", "userId", uid.toString()));
     }
+
 }

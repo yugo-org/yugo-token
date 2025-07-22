@@ -1,9 +1,9 @@
 package com.yugo.token.controller;
 
+import com.yugo.common.dto.token.TokenRequest;
+import com.yugo.common.dto.token.TokenResponse;
 import com.yugo.token.dto.request.RevokeTokenRequest;
 import com.yugo.token.dto.request.TokenGenerateRequest;
-import com.yugo.token.dto.response.TokenResponse;
-import com.yugo.token.dto.request.TokenRequest;
 import com.yugo.token.service.CryptoService;
 import com.yugo.token.service.RevocationService;
 import com.yugo.token.service.TokenService;
@@ -17,12 +17,11 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.KeyPair;
 import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/token/trip")
+@RequestMapping("/api/token/")
 @RequiredArgsConstructor
 public class TokenController {
 
@@ -131,6 +130,23 @@ public class TokenController {
             value = "Nonce not found for JTI: " + jti;
         }
         return ResponseEntity.ok(Map.of("value", value));
+    }
+
+    @GetMapping("/actuator/health")
+    @Operation(
+            summary = "Health check endpoint",
+            description = "Checks the health of the token service.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Service is healthy"
+                    )
+            }
+    )
+    public ResponseEntity<String> healthCheck() {
+        // This endpoint duplicates the default Spring Boot Actuator health endpoint.
+        // It is recommended to remove this method and use the built-in /actuator/health endpoint instead.
+        return ResponseEntity.status(410).body("Deprecated: Use /actuator/health (Spring Boot Actuator) instead.");
     }
 
 //    @GetMapping("/get-keys")

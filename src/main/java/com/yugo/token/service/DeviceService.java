@@ -1,7 +1,7 @@
 package com.yugo.token.service;
 
+import com.yugo.common.dto.token.device.DeviceRegisterResponse;
 import com.yugo.token.dto.request.DeviceRegisterRequest;
-import com.yugo.token.dto.response.DeviceRegisterResponse;
 import com.yugo.token.exception.DeviceAlreadyExistsException;
 import com.yugo.token.exception.DeviceNotFoundException;
 import com.yugo.token.model.ProvisionToken;

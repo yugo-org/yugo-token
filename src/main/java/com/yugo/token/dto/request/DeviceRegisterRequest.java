@@ -28,7 +28,7 @@ public class DeviceRegisterRequest {
     @Schema(description = "Private key in PEM format (mocking purposes only)")
     private String privateKeyPem; // for mocking purposes
 
-    @Schema(description = "Curve type used for key generation", required = true, example = "secp256r1")
+    @Schema(description = "Curve type used for key generation", required = true, example = "P-256")
     @NotBlank(message = "Curve type cannot be blank")
     private String curveType;
 

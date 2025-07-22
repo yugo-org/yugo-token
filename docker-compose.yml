@@ -1,8 +1,9 @@
-
 services:
   yugo-token:
     environment:
       - DB_URL=jdbc:postgresql://token-db:5432/yugo_token
+      - REDIS_HOST=token-redis
+      - REDIS_PORT=6379
       - QR_PRIVATE_KEY=/app/keys/qr/qr-private.pem
       - QR_PUBLIC_KEY_PATH=/app/keys/qr/qr-public.pem
     command:
@@ -11,7 +12,7 @@ services:
       - --
       - java
       - -jar
-      - yugo-token.jar"]
+      - yugo-token.jar
     build:
       context: .
       dockerfile: Dockerfile
@@ -22,7 +23,7 @@ services:
     env_file:
       - .env
     ports:
-      - "8082:8082"
+      - "8084:8084"
     depends_on:
       - token-db
       - token-redis
@@ -40,7 +41,7 @@ services:
     volumes:
       - pgdata-token:/var/lib/postgresql/data
     ports:
-      - "5434:5432"
+      - "5433:5432"
     networks:
       - yugo-net
 
@@ -48,7 +49,7 @@ services:
     image: redis:7-alpine
     container_name: yugo-token-redis
     ports:
-      - "6379:6379"
+      - "6380:6379"
     networks:
       - yugo-net
 

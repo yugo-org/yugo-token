@@ -1,7 +1,7 @@
 package com.yugo.token.controller;
 
+import com.yugo.common.dto.token.device.DeviceRegisterResponse;
 import com.yugo.token.dto.request.DeviceRegisterRequest;
-import com.yugo.token.dto.response.DeviceRegisterResponse;
 import com.yugo.token.model.TapDevice;
 import com.yugo.token.service.DeviceService;
 import com.yugo.token.util.DeviceHealthChecker;
@@ -43,6 +43,7 @@ public class DeviceController {
     public ResponseEntity<DeviceRegisterResponse> registerDevice(@Valid @RequestBody DeviceRegisterRequest request) {
         var device = deviceService.registerDevice(request);
         return ResponseEntity.ok(new DeviceRegisterResponse(
+
                 device.getDeviceId(),
                 device.getPublicKey(),
                 device.getCurveType(),
