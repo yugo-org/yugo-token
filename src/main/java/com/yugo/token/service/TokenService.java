@@ -44,7 +44,6 @@ public class TokenService {
             }
 
 
-
             String header = tokenParts[0];
             String payload = tokenParts[1];
             String signature = tokenParts[2];
