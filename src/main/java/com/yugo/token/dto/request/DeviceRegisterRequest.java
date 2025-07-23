@@ -32,12 +32,9 @@ public class DeviceRegisterRequest {
     @NotBlank(message = "Curve type cannot be blank")
     private String curveType;
 
-    @Schema(description = "Latitude of the device location", required = true, example = "37.7749")
-    @NotNull(message = "Latitude cannot be null")
-    private double latitude;
+    @Schema(description = "Associated bus ID", required = true, example = "fabd0bad-231d-42e6-8d8c-af91404ae098")
+    private String busId;
 
 
-    @Schema(description = "Longitude of the device location", required = true, example = "-122.4194")
-    @NotNull(message = "Longitude cannot be null")
-    private double longitude;
+
 }

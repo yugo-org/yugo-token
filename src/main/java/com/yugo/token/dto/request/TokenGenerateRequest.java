@@ -25,7 +25,7 @@ public class TokenGenerateRequest {
 
     // privateKeyPem usually NOT here for prod!
     @Schema(description = "Private key in PEM format for signing the token, should not be here in prod", required = true)
-    @NotBlank
+//    @NotBlank
     private String privateKeyPem;
 
     @Schema(description = "Validity period of the token in seconds", example = "300")
