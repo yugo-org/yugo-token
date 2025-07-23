@@ -25,7 +25,7 @@ public class ProvisionTokenService {
                 .createdBy(request.getAdminId()) // Assuming adminId is set in the request
                 .used(false)
                 .createdAt(Instant.now())
-                // TODO: set createdBy from security context / current user
+                .createdBy(request.getAdminId())
                 .build();
 
         return repository.save(token);

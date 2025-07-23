@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "tap_devices", indexes = {
-        @Index(name = "idx_tap_devices_location", columnList = "location"),
+        @Index(name = "idx_tap_devices_bus_id", columnList = "bus_id"),
         @Index(name = "idx_tap_devices_active", columnList = "is_active")
 })
 @Data
@@ -30,8 +30,9 @@ public class TapDevice {
     @Column(name = "device_name")
     private String deviceName;
 
-    @Column(name = "location", columnDefinition = "geography(POINT,4326)", nullable = false)
-    private Point location;
+    @ManyToOne
+    @JoinColumn(name = "bus_id", nullable = false)
+    private Bus bus;
 
     @Column(name = "public_key", nullable = false, columnDefinition = "TEXT")
     private String publicKey;
