@@ -51,7 +51,7 @@ public class TokenController {
     public ResponseEntity<TokenResponse> generateToken(@Valid @RequestBody TokenGenerateRequest request) {
         try {
             // Use high-level service, no manual device fetch or signing here
-            String token = tokenService.generateToken(request.getUserId(), request.getDeviceId(), 180);
+            String token = tokenService.generateToken(request.getUserId(), request.getDeviceId(), 180,request.getSource());
 
             return ResponseEntity.ok(new TokenResponse(
                     request.getUserId(),

@@ -23,13 +23,17 @@ public class TokenGenerateRequest {
     @NotNull(message = "Device ID cannot be blank")
     private UUID deviceId;
 
-    // privateKeyPem usually NOT here for prod!
+    // privateKeyPem usually NOT here for prod! IT will locally be satroed in the tapping device
     @Schema(description = "Private key in PEM format for signing the token, should not be here in prod", required = true)
 //    @NotBlank
     private String privateKeyPem;
 
     @Schema(description = "Validity period of the token in seconds", example = "300")
     private long validityInSeconds = 300; // default 5 minutes
+
+    @Schema(description = "Source of the token generation request, e.g., 'NFC','QR'", example = "QR")
+    private String source = "NFC"; // default NFC, can be QR or other sources
+
 
 
 

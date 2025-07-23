@@ -27,7 +27,7 @@ public class TokenGenerator {
     private final ObjectMapper objectMapper;
 
 
-    public String generateToken(TapDevice device, UUID userId, long validityInSeconds, String nonce) throws Exception {
+    public String generateToken(TapDevice device, UUID userId, long validityInSeconds, String nonce, String source) throws Exception {
         try{
             // 1. Prepare token components
             String tokenId = UUID.randomUUID().toString();
@@ -48,6 +48,7 @@ public class TokenGenerator {
                     "exp", expiresAt,
                     "did", device.getId(),
                     "nonce", nonce
+                    ,"source", source
             );
 
             String payload = Base64.getUrlEncoder().withoutPadding().encodeToString(

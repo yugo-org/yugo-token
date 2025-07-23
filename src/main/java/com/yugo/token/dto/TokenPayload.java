@@ -31,6 +31,9 @@ public class TokenPayload {
     @Schema(description = "Random nonce for replay protection", required = true)
     private String nonce;
 
+    @Schema(description = "Source of the token, e.g., 'qr' for QR tokens", required = true)
+    private String source;
+
 
     private static final ObjectMapper mapper = new ObjectMapper();
 
@@ -57,8 +60,11 @@ public class TokenPayload {
     }
 
     public void validate() {
-        if (userId == null || jti == null || did == null || exp <= iat || nonce == null) {
+        if (userId == null || jti == null || did == null || exp <= iat || nonce == null || source.isEmpty()) {
             throw new IllegalArgumentException("Invalid token payload");
+        }
+        if (!source.equals("QR") && !source.equals("NFC")) {
+            throw new InvalidTokenException("Invalid token source");
         }
     }
 

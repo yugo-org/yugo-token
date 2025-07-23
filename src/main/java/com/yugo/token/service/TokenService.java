@@ -139,7 +139,7 @@ public class TokenService {
     }
 
     @Transactional
-    public String generateToken(UUID userId, UUID deviceId, long validityInSeconds) {
+    public String generateToken(UUID userId, UUID deviceId, long validityInSeconds, String source) {
         try {
             // 1. Fetch the device
             TapDevice device = tapDeviceRepository.findById(deviceId)
@@ -153,7 +153,7 @@ public class TokenService {
             String nonce = UUID.randomUUID().toString();
 
             // 2. Generate the token string
-            String rawToken = tokenGenerator.generateToken(device, userId, validityInSeconds, nonce );
+            String rawToken = tokenGenerator.generateToken(device, userId, validityInSeconds, nonce, source );
 
             // 3. Hash the token using SHA-256
             byte[] tokenHash = hashUtils.sha256(rawToken);
