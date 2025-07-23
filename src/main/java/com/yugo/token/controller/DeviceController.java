@@ -15,6 +15,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/devices")
 @RequiredArgsConstructor
@@ -49,7 +51,6 @@ public class DeviceController {
     public ResponseEntity<DeviceRegisterResponse> registerDevice(@Valid @RequestBody DeviceRegisterRequest request) {
         var device = deviceService.registerDevice(request);
         return ResponseEntity.ok(new DeviceRegisterResponse(
-
                 device.getDeviceId(),
                 device.getPublicKey(),
                 device.getCurveType(),
@@ -74,7 +75,7 @@ public class DeviceController {
                     )
             }
     )
-    public ResponseEntity<DeviceRegisterResponse> getDevice(@PathVariable String deviceId) {
+    public ResponseEntity<DeviceRegisterResponse> getDevice(@PathVariable UUID deviceId) {
         TapDevice device = deviceService.getDeviceById(deviceId);
         return ResponseEntity.ok(new DeviceRegisterResponse(
                 device.getDeviceId(),
@@ -100,7 +101,7 @@ public class DeviceController {
                     )
             }
     )
-    public ResponseEntity<String> deleteDevice(@PathVariable String deviceId) {
+    public ResponseEntity<String> deleteDevice(@PathVariable UUID deviceId) {
         boolean deleted = deviceService.deleteDevice(deviceId);
         if (deleted) {
             return ResponseEntity.ok("Device deleted successfully.");
@@ -124,7 +125,7 @@ public class DeviceController {
                     )
             }
     )
-    public ResponseEntity<String> getDeviceHealth(@PathVariable String deviceId) {
+    public ResponseEntity<String> getDeviceHealth(@PathVariable UUID deviceId) {
         TapDevice device = deviceService.getDeviceById(deviceId);
         String health = deviceHealthChecker.checkDeviceHealth(device);
         return ResponseEntity.ok(health);

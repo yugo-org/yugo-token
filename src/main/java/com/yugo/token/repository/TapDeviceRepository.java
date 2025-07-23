@@ -15,26 +15,9 @@ import java.util.UUID;
 
 @Repository
 public interface TapDeviceRepository extends JpaRepository<TapDevice, UUID> {
-
+    //by string deviceId ( tap-device-12345 )
     Optional<TapDevice> findByDeviceId(String deviceId);
 
     boolean existsByDeviceId(String deviceId);
 
-    @Query(value = """
-        SELECT * FROM tap_devices 
-        WHERE ST_DWithin(
-            location, 
-            ST_SetSRID(ST_MakePoint(:lng, :lat), 4326),
-            :radius
-        ) AND is_active = true
-        """, nativeQuery = true)
-    List<TapDevice> findActiveDevicesNearLocation(
-            @Param("lat") double latitude,
-            @Param("lng") double longitude,
-            @Param("radius") int radiusMeters);
-
-
-
-    @Query("SELECT d.deviceId FROM TapDevice d WHERE d.isActive = true")
-    List<String> findAllActiveDeviceIds();
 }

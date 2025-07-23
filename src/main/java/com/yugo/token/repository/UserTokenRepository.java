@@ -19,6 +19,6 @@ public interface UserTokenRepository extends JpaRepository<UserToken, UUID> {
             "AND ut.expiresAt > :now")
     Optional<UserToken> findValidToken(
             @Param("tokenHash") byte[] tokenHash,
-            @Param("deviceId") String deviceId,
+            @Param("deviceId") UUID deviceId,
             @Param("now") Instant now);
 }

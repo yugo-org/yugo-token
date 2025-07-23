@@ -28,7 +28,7 @@ CREATE TABLE user_tokens (
                              user_id UUID NOT NULL,
                              token_hash BYTEA NOT NULL,
                              nonce UUID NOT NULL,
-                             device_id VARCHAR(100) NOT NULL,
+                             device_id UUID NOT NULL,
                              issued_at TIMESTAMPTZ NOT NULL,
                              expires_at TIMESTAMPTZ NOT NULL,
                              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

@@ -37,7 +37,7 @@ public class DeviceService {
     public DeviceRegisterResponse registerDevice(DeviceRegisterRequest request) {
         tapDeviceRepository.findByDeviceId(request.getDeviceId())
                 .ifPresent(device -> {
-                    throw new DeviceAlreadyExistsException("Device already registered");
+                    throw new DeviceAlreadyExistsException("Device id name already registered");
                 });
         //CONVERTING request.getProvisionToken() to UUID
         if (request.getProvisionToken() == null) {
@@ -95,8 +95,8 @@ public class DeviceService {
     }
 
     @Transactional(readOnly = true)
-    public DeviceRegisterResponse getDeviceStatus(String deviceId) {
-        TapDevice device = tapDeviceRepository.findByDeviceId(deviceId)
+    public DeviceRegisterResponse getDeviceStatus(UUID deviceId) {
+        TapDevice device = tapDeviceRepository.findById(deviceId)
                 .orElseThrow(() -> new DeviceNotFoundException("Device not found"));
 
         return new DeviceRegisterResponse(
@@ -109,8 +109,8 @@ public class DeviceService {
     }
 
     @Transactional
-    public TapDevice getDeviceById(String deviceId) {
-        TapDevice device = tapDeviceRepository.findByDeviceId(deviceId)
+    public TapDevice getDeviceById(UUID deviceId) {
+        TapDevice device = tapDeviceRepository.findById(deviceId)
                 .orElseThrow(() -> new DeviceNotFoundException("Device not found"));
 
 //        // Smart QR code generation
@@ -123,12 +123,12 @@ public class DeviceService {
     }
 
     @Transactional
-    public boolean deleteDevice(String deviceId) {
-        TapDevice device = tapDeviceRepository.findByDeviceId(deviceId)
+    public boolean deleteDevice(UUID deviceId) {
+        TapDevice device = tapDeviceRepository.findById(deviceId)
                 .orElseThrow(() -> new DeviceNotFoundException("Device not found"));
 
         // Remove private key from Redis
-        deviceKeyStoreService.deletePrivateKey(deviceId);
+        deviceKeyStoreService.deletePrivateKey(deviceId.toString());
 
         tapDeviceRepository.delete(device);
         return true;

@@ -46,7 +46,7 @@ public class TokenGenerator {
                     "jti", tokenId,
                     "iat", issuedAt,
                     "exp", expiresAt,
-                    "did", device.getDeviceId(),
+                    "did", device.getId(),
                     "nonce", nonce
             );
 

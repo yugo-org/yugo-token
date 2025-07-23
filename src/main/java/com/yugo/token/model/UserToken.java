@@ -32,7 +32,7 @@ public class UserToken {
     private UUID nonce;
 
     @Column(name = "device_id", nullable = false)
-    private String deviceId;
+    private UUID deviceId;
 
     @Column(name = "issued_at", nullable = false)
     private Instant issuedAt;

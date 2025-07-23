@@ -35,14 +35,13 @@ public class TokenService {
 
 
     @Transactional
-    public UUID validateToken(String rawToken, String deviceId) {
+    public UUID validateToken(String rawToken, UUID deviceId) {
         try {
             // 1. Parse token components
             String[] tokenParts = rawToken.split("\\.");
             if (tokenParts.length != 3) {
                 throw new InvalidTokenException("Invalid token format");
             }
-
 
             String header = tokenParts[0];
             String payload = tokenParts[1];
@@ -55,7 +54,7 @@ public class TokenService {
             if (tokenPayload.getExp() < Instant.now().getEpochSecond()) {
                 auditService.logValidationFailure(
                         tokenPayload.getUserId(),
-                        deviceId,
+                        deviceId.toString(),
                         hashUtils.sha256(rawToken),
                         "Token expired"
                 );
@@ -68,7 +67,7 @@ public class TokenService {
             if (redisTemplate.hasKey(nonceKey)) {
                 auditService.logValidationFailure(
                         tokenPayload.getUserId(),
-                        deviceId,
+                        deviceId.toString(),
                         hashUtils.sha256(rawToken),
                         "Replay attack detected"
                 );
@@ -80,15 +79,16 @@ public class TokenService {
                     redisTemplate.opsForValue().get("revoked:" + hashUtils.sha256Hex(rawToken)))) {
                 auditService.logValidationFailure(
                         tokenPayload.getUserId(),
-                        deviceId,
+                        deviceId.toString(),
                         hashUtils.sha256(rawToken),
                         "Token revoked"
                 );
                 throw new InvalidTokenException("Token revoked");
             }
 
+
             // 6. Get device public key
-            TapDevice device = tapDeviceRepository.findByDeviceId(deviceId)
+            TapDevice device = tapDeviceRepository.findById(deviceId)
                     .orElseThrow(() -> new InvalidTokenException("Device not found"));
 
             if (!device.isActive()) {
@@ -104,7 +104,7 @@ public class TokenService {
                     device.getCurveType())) {
                 auditService.logValidationFailure(
                         tokenPayload.getUserId(),
-                        deviceId,
+                        deviceId.toString(),
                         hashUtils.sha256(rawToken),
                         "Invalid signature"
                 );
@@ -125,11 +125,10 @@ public class TokenService {
             redisTemplate.opsForValue().set(nonceKey, "used", ttl, TimeUnit.SECONDS);
 
 
-
             // 10. Log successful validation
             auditService.logValidationSuccess(
                     tokenPayload.getUserId(),
-                    deviceId,
+                    deviceId.toString(),
                     tokenHash
             );
 
@@ -140,10 +139,10 @@ public class TokenService {
     }
 
     @Transactional
-    public String generateToken(UUID userId, String deviceId, long validityInSeconds) {
+    public String generateToken(UUID userId, UUID deviceId, long validityInSeconds) {
         try {
             // 1. Fetch the device
-            TapDevice device = tapDeviceRepository.findByDeviceId(deviceId)
+            TapDevice device = tapDeviceRepository.findById(deviceId)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Device not found"));
 
             if (!device.isActive()) {
@@ -172,7 +171,7 @@ public class TokenService {
             userTokenRepository.save(userToken);
 
             // 5. Log success in audit logs
-            auditService.logValidationSuccess(userId, deviceId, tokenHash);
+            auditService.logValidationSuccess(userId, deviceId.toString(), tokenHash);
 
             // 6. Return raw token to caller (mobile app/backend client)
             return rawToken;

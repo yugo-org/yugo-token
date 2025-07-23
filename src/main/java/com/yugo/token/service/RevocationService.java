@@ -23,7 +23,7 @@ public class RevocationService {
     private static final Duration REVOCATION_TTL = Duration.ofHours(24);
 
     @Transactional
-    public void revokeToken(String rawToken, UUID userId, String deviceId, String reason, InetAddress clientIp) {
+    public void revokeToken(String rawToken, UUID userId, UUID deviceId, String reason, InetAddress clientIp) {
         byte[] tokenHash = hashUtils.sha256(rawToken);
         String tokenHashHex = hashUtils.sha256Hex(rawToken);
 
@@ -32,7 +32,7 @@ public class RevocationService {
         redisTemplate.opsForValue().set(redisKey, "revoked", REVOCATION_TTL);
 
         // Use AuditService for DB persistence
-        auditService.logRevocation(userId, deviceId, tokenHash, userId != null ? userId.toString() : "system", reason);
+        auditService.logRevocation(userId, deviceId.toString(), tokenHash, userId != null ? userId.toString() : "system", reason);
     }
 
     public boolean isRevoked(String rawToken) {

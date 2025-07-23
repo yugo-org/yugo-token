@@ -17,6 +17,7 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.UUID;
 
@@ -47,7 +48,7 @@ public class TokenController {
                     )
             }
     )
-    public ResponseEntity<TokenResponse> generateTapToken(@Valid @RequestBody TokenGenerateRequest request) {
+    public ResponseEntity<TokenResponse> generateToken(@Valid @RequestBody TokenGenerateRequest request) {
         try {
             // Use high-level service, no manual device fetch or signing here
             String token = tokenService.generateToken(request.getUserId(), request.getDeviceId(), 180);
@@ -67,7 +68,7 @@ public class TokenController {
     }
 
 
-    @PostMapping("/validate")
+    @PostMapping(value = "/validate", produces = "application/json")
     @Operation(
             summary = "Validate a token",
             description = "Validates the provided token for the given device.",

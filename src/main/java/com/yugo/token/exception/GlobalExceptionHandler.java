@@ -13,6 +13,7 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleInvalidTokenException(InvalidTokenException ex) {
     return ResponseEntity
             .status(HttpStatus.UNAUTHORIZED)
+            .header("Content-Type", "application/json")
             .body(new ErrorResponse(ex.getMessage()));
   }
 
@@ -20,6 +21,7 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleDeviceNotFoundException(DeviceNotFoundException ex) {
     return ResponseEntity
             .status(HttpStatus.NOT_FOUND)
+            .header("Content-Type", "application/json")
             .body(new ErrorResponse(ex.getMessage()));
   }
 
@@ -27,25 +29,29 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
     return ResponseEntity
             .status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .header("Content-Type", "application/json")
             .body(new ErrorResponse("Internal server error"));
   }
   @ExceptionHandler(TokenGenerationException.class)
     public ResponseEntity<ErrorResponse> handleTokenGenerationException(TokenGenerationException ex) {
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .header("Content-Type", "application/json")
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
   @ExceptionHandler(ResponseStatusException.class)
   public ResponseEntity<ErrorResponse> handleResponseStatusException(ResponseStatusException ex) {
     return ResponseEntity
-            .status(ex.getStatusCode())
+            .status(ex.getStatusCode().value())
+            .header("Content-Type", "application/json")
             .body(new ErrorResponse(ex.getReason()));
   }
   @ExceptionHandler(DeviceAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleDeviceAlreadyExistsException(DeviceAlreadyExistsException ex) {
         return ResponseEntity
                 .status(HttpStatus.ALREADY_REPORTED)
+                .header("Content-Type", "application/json")
                 .body(new ErrorResponse(ex.getMessage()));
     }
 
