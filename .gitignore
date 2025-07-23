@@ -38,3 +38,5 @@ build/
 # Never commit dev keys
 src/main/resources/keys
 
+DONOTREADME.md
+

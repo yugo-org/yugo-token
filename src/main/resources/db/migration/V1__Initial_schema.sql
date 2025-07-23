@@ -7,7 +7,7 @@ CREATE TABLE tap_devices (
                              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                              device_id VARCHAR(100) UNIQUE NOT NULL,
                              device_name VARCHAR(100),
-                             location GEOGRAPHY(POINT, 4326) NOT NULL,
+                             bus_id UUID NOT NULL REFERENCES buses(id),
                              public_key TEXT NOT NULL,
                              curve_type VARCHAR(50) NOT NULL DEFAULT 'P-256',
                              key_version INTEGER NOT NULL DEFAULT 1,
@@ -18,7 +18,8 @@ CREATE TABLE tap_devices (
                              CONSTRAINT valid_curve_type CHECK (curve_type IN ('P-256', 'P-384', 'P-521'))
 );
 
-CREATE INDEX idx_tap_devices_location ON tap_devices USING GIST (location);
+CREATE INDEX idx_tap_devices_active ON tap_devices (is_active);
+CREATE INDEX idx_tap_devices_bus_id ON tap_devices (bus_id);
 CREATE INDEX idx_tap_devices_active ON tap_devices (is_active);
 
 -- User Tokens Table
@@ -53,6 +54,15 @@ CREATE TABLE audit_logs (
                             occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                             PRIMARY KEY (id, occurred_at)
 ) PARTITION BY RANGE (occurred_at);
+
+CREATE TABLE buses (
+                       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                       bus_number VARCHAR(50) UNIQUE NOT NULL,
+                       name VARCHAR(100) NOT NULL,
+                       route_id UUID,
+                       description TEXT,
+                       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 
 -- Create default partition
 CREATE TABLE audit_logs_default PARTITION OF audit_logs DEFAULT;
