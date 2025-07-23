@@ -28,6 +28,14 @@ public class ProvisionTokenAdminController {
     private final ProvisionTokenService provisionTokenService;
     // Create a new provisioning token (ADMIN or OPERATOR only)
 //    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')") //testing
+
+    @GetMapping("/hello")
+    @Operation(summary = "Test endpoint", description = "A simple test endpoint to check if the service is running.")
+    public String hello() {
+        return "Hello from ProvisionTokenAdminController!";
+    }
+
+
     @PostMapping
     @Operation(
             summary = "Create a new provisioning token",

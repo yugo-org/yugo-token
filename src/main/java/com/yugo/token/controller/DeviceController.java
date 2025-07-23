@@ -24,6 +24,12 @@ public class DeviceController {
     private final StringRedisTemplate redisTemplate;
     private final DeviceHealthChecker deviceHealthChecker;
 
+    @GetMapping("/hello")
+    @Operation(summary = "Test endpoint", description = "A simple test endpoint to check if the service is running.")
+    public String hello() {
+        return "Hello from DeviceController!";
+    }
+
     @PostMapping("/register")
     @Operation(
             summary = "Register a new device",
