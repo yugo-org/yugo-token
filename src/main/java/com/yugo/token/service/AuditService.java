@@ -1,5 +1,6 @@
 package com.yugo.token.service;
 
+import com.yugo.common.dto.token.AuditLogDTO;
 import com.yugo.token.model.AuditLog;
 import com.yugo.token.repository.AuditLogRepository;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.net.InetAddress;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -84,4 +86,21 @@ public class AuditService {
         auditLogRepository.save(log);
     }
 
+    public List<AuditLogDTO> getAllAuditLogs() {
+        List<AuditLog> logs = auditLogRepository.findAll();
+        return logs.stream()
+                .map(log -> AuditLogDTO.builder()
+                        .id(log.getId())
+                        .occurredAt(log.getOccurredAt())
+                        .userId(log.getUserId())
+                        .tokenHash(log.getTokenHash())
+                        .eventType(log.getEventType())
+                        .deviceId(log.getDeviceId())
+                        .success(log.isSuccess())
+                        .message(log.getMessage())
+                        .clientIp(log.getClientIp() != null ? log.getClientIp().getHostAddress() : null)
+                        .metadata(log.getMetadata())
+                        .build())
+                .toList();
+    }
 }
