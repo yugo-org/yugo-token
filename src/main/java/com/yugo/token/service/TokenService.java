@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -183,4 +184,12 @@ public class TokenService {
 
     }
 
+    public List<UserToken> getAllTokens() {
+        try {
+            return userTokenRepository.findAll();
+        } catch (Exception e) {
+            log.error("Failed to fetch all tokens", e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to fetch tokens");
+        }
+    }
 }

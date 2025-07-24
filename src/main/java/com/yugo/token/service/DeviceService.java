@@ -1,7 +1,8 @@
 package com.yugo.token.service;
 
+import com.yugo.common.dto.token.device.DeviceRegisterRequest;
 import com.yugo.common.dto.token.device.DeviceRegisterResponse;
-import com.yugo.token.dto.request.DeviceRegisterRequest;
+import com.yugo.common.dto.token.device.TapDeviceDTO;
 import com.yugo.token.exception.DeviceAlreadyExistsException;
 import com.yugo.token.exception.DeviceNotFoundException;
 import com.yugo.token.model.Bus;
@@ -11,12 +12,14 @@ import com.yugo.token.repository.BusRepository;
 import com.yugo.token.repository.ProvisionTokenRepository;
 import com.yugo.token.repository.TapDeviceRepository;
 import com.yugo.token.util.GeoUtils;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.KeyPair;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -34,7 +37,7 @@ public class DeviceService {
     private final BusRepository busRepository;
 
     @Transactional
-    public DeviceRegisterResponse registerDevice(DeviceRegisterRequest request) {
+    public DeviceRegisterResponse registerDevice(@Valid DeviceRegisterRequest request) {
         tapDeviceRepository.findByDeviceId(request.getDeviceId())
                 .ifPresent(device -> {
                     throw new DeviceAlreadyExistsException("Device id name already registered");
@@ -132,5 +135,24 @@ public class DeviceService {
 
         tapDeviceRepository.delete(device);
         return true;
+    }
+
+    public List<TapDeviceDTO> getAllDevices() {
+        List<TapDevice> devices = tapDeviceRepository.findAll();
+        return devices.stream()
+                .map(device -> TapDeviceDTO.builder()
+                        .id(device.getId())
+                        .deviceId(device.getDeviceId())
+                        .deviceName(device.getDeviceName())
+                        .busId(device.getBus().getId())
+                        .publicKey(device.getPublicKey())
+                        .curveType(device.getCurveType())
+                        .keyVersion(device.getKeyVersion())
+                        .hsmKeyIdentifier(device.getHsmKeyIdentifier())
+                        .isActive(device.isActive())
+                        .createdAt(device.getCreatedAt())
+                        .updatedAt(device.getUpdatedAt())
+                        .build())
+                .toList();
     }
 }

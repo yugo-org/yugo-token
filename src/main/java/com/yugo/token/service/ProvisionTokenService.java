@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -48,5 +49,9 @@ public class ProvisionTokenService {
         provisionToken.setAssignedDeviceId(UUID.fromString(assignedDeviceId));
 
         return repository.save(provisionToken);
+    }
+
+    public List<ProvisionToken> getAllProvisionTokens() {
+        return repository.findAll();
     }
 }
