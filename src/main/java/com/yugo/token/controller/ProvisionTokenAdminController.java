@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -18,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -36,7 +38,29 @@ public class ProvisionTokenAdminController {
     }
 
 
-    @PostMapping
+    @GetMapping
+    @Operation(
+            summary = "Get all provisioning tokens",
+            description = "Retrieves a list of all provisioning tokens. Only accessible by ADMIN or OPERATOR roles.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "List of provisioning tokens",
+                            content = @Content(schema = @Schema(implementation = ProvisionTokenResponse.class))
+                    )
+            }
+    )
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<ProvisionTokenResponse> getAllProvisionTokens() {
+        List<ProvisionToken> tokens = provisionTokenService.getAllProvisionTokens();
+        return tokens.stream()
+                .map(ProvisionTokenResponse::new)
+                .toList();
+    }
+
+
+
+    @PostMapping("/new")
     @Operation(
             summary = "Create a new provisioning token",
             description = "Creates a new provisioning token. Only accessible by ADMIN or OPERATOR roles.",
@@ -52,6 +76,7 @@ public class ProvisionTokenAdminController {
                     )
             }
     )
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ProvisionTokenResponse> createProvisionToken(
             @Valid @RequestBody ProvisionTokenCreateRequest request){
 
@@ -60,7 +85,7 @@ public class ProvisionTokenAdminController {
     }
 
     // Get provisioning token details by token UUID
-//    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
     @GetMapping("/{token}")
     @Operation(
             summary = "Get provisioning token details",
@@ -83,7 +108,7 @@ public class ProvisionTokenAdminController {
     }
 
     // Mark provisioning token as used and assign to device
-//    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
     @PatchMapping("/{token}/mark-used")
     @Operation(
             summary = "Mark provisioning token as used",
