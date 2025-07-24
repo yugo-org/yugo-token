@@ -1,9 +1,13 @@
 package com.yugo.token.controller;
 
+import com.yugo.common.dto.token.AuditLogDTO;
+import com.yugo.common.dto.token.TokenDTO;
 import com.yugo.common.dto.token.TokenRequest;
 import com.yugo.common.dto.token.TokenResponse;
 import com.yugo.token.dto.request.RevokeTokenRequest;
 import com.yugo.token.dto.request.TokenGenerateRequest;
+import com.yugo.token.model.UserToken;
+import com.yugo.token.service.AuditService;
 import com.yugo.token.service.CryptoService;
 import com.yugo.token.service.RevocationService;
 import com.yugo.token.service.TokenService;
@@ -18,11 +22,12 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.lang.reflect.Type;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/token/")
+@RequestMapping("/api/token")
 @RequiredArgsConstructor
 public class TokenController {
 
@@ -30,6 +35,7 @@ public class TokenController {
     private final RevocationService revocationService;
     private final RedisTemplate<String, String> redisTemplate;
     private final CryptoService cryptoService;
+    private final AuditService auditService;
 
 
     @PostMapping("/generate")
@@ -149,6 +155,62 @@ public class TokenController {
         // It is recommended to remove this method and use the built-in /actuator/health endpoint instead.
         return ResponseEntity.status(410).body("Deprecated: Use /actuator/health (Spring Boot Actuator) instead.");
     }
+
+    @GetMapping
+    @Operation(
+            summary = "Get all tokens",
+            description = "Retrieves all tokens from the token service.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Tokens retrieved successfully"
+                    ),
+                    @ApiResponse(
+                            responseCode = "500",
+                            description = "Internal server error"
+                    )
+            }
+    )
+    public ResponseEntity<List<TokenDTO>> getAllTokens() {
+        List<UserToken> tokens = tokenService.getAllTokens();
+        List<TokenDTO> tokenDTOs = tokens.stream()
+                .map(token -> new TokenDTO(
+                        token.getId(),
+                        token.getUserId(),
+                        token.getTokenHash(),
+                        token.getNonce(),
+                        token.getDeviceId(),
+                        token.getIssuedAt(),
+                        token.getExpiresAt(),
+                        token.getCreatedAt()
+                ))
+                .toList();
+        return ResponseEntity.ok(tokenDTOs);
+    }
+
+
+
+    @GetMapping("/audit-logs")
+    @Operation(
+            summary = "Get audit logs",
+            description = "Retrieves audit logs for token operations.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Audit logs retrieved successfully"
+                    ),
+                    @ApiResponse(
+                            responseCode = "500",
+                            description = "Internal server error"
+                    )
+            }
+    )
+    public ResponseEntity<List<AuditLogDTO>> getAuditLogs() {
+        List<AuditLogDTO> auditLogs = auditService.getAllAuditLogs();
+        return ResponseEntity.ok(auditLogs);
+    }
+
+
 
 //    @GetMapping("/get-keys")
 //    public ResponseEntity<String> getKeys() {
