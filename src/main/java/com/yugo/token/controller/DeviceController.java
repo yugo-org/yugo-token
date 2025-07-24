@@ -1,7 +1,8 @@
 package com.yugo.token.controller;
 
+import com.yugo.common.dto.token.device.DeviceRegisterRequest;
 import com.yugo.common.dto.token.device.DeviceRegisterResponse;
-import com.yugo.token.dto.request.DeviceRegisterRequest;
+import com.yugo.common.dto.token.device.TapDeviceDTO;
 import com.yugo.token.model.TapDevice;
 import com.yugo.token.service.DeviceService;
 import com.yugo.token.util.DeviceHealthChecker;
@@ -15,6 +16,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -30,6 +32,25 @@ public class DeviceController {
     @Operation(summary = "Test endpoint", description = "A simple test endpoint to check if the service is running.")
     public String hello() {
         return "Hello from DeviceController!";
+    }
+
+    @GetMapping
+    @Operation(
+            summary = "List all devices",
+            description = "Retrieves a list of all registered devices.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "List of devices",
+                            content = @Content(schema = @Schema(implementation = DeviceRegisterResponse.class))
+                    )
+            }
+    )
+    public List<TapDeviceDTO> getDevices() {
+        List<TapDeviceDTO> devices = deviceService.getAllDevices();
+        return devices;
+
+
     }
 
     @PostMapping("/register")
@@ -75,15 +96,24 @@ public class DeviceController {
                     )
             }
     )
-    public ResponseEntity<DeviceRegisterResponse> getDevice(@PathVariable UUID deviceId) {
+    public ResponseEntity<TapDeviceDTO> getDevice(@PathVariable UUID deviceId) {
         TapDevice device = deviceService.getDeviceById(deviceId);
-        return ResponseEntity.ok(new DeviceRegisterResponse(
-                device.getDeviceId(),
-                device.getPublicKey(),
-                device.getCurveType(),
-                device.isActive(),
-                "Device is active"
-        ));
+
+        TapDeviceDTO deviceDTO = TapDeviceDTO.builder()
+                .id(device.getId())
+                .deviceId(device.getDeviceId())
+                .deviceName(device.getDeviceName())
+                .busId(device.getBus().getId())
+                .publicKey(device.getPublicKey())
+                .curveType(device.getCurveType())
+                .keyVersion(device.getKeyVersion())
+                .hsmKeyIdentifier(device.getHsmKeyIdentifier())
+                .isActive(device.isActive())
+                .createdAt(device.getCreatedAt())
+                .updatedAt(device.getUpdatedAt())
+                .build();
+
+        return ResponseEntity.ok(deviceDTO);
     }
     @DeleteMapping("/{deviceId}")
 //    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
