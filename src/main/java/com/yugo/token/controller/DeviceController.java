@@ -4,7 +4,9 @@ import com.yugo.common.dto.token.device.DeviceRegisterRequest;
 import com.yugo.common.dto.token.device.DeviceRegisterResponse;
 import com.yugo.common.dto.token.device.TapDeviceDTO;
 import com.yugo.token.model.TapDevice;
+import com.yugo.token.service.CryptoService;
 import com.yugo.token.service.DeviceService;
+import com.yugo.token.service.KeyStoreService;
 import com.yugo.token.util.DeviceHealthChecker;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -14,8 +16,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.PrivateKey;
 import java.util.List;
 import java.util.UUID;
 
@@ -25,8 +29,10 @@ import java.util.UUID;
 public class DeviceController {
 
     private final DeviceService deviceService;
-    private final StringRedisTemplate redisTemplate;
     private final DeviceHealthChecker deviceHealthChecker;
+    private final KeyStoreService keyStoreService;
+    private final CryptoService cryptoService;
+
 
     @GetMapping("/hello")
     @Operation(summary = "Test endpoint", description = "A simple test endpoint to check if the service is running.")
@@ -103,7 +109,7 @@ public class DeviceController {
                 .id(device.getId())
                 .deviceId(device.getDeviceId())
                 .deviceName(device.getDeviceName())
-                .busId(device.getBus().getId())
+                .vehicleId(device.getVehicleId())
                 .publicKey(device.getPublicKey())
                 .curveType(device.getCurveType())
                 .keyVersion(device.getKeyVersion())
@@ -161,7 +167,7 @@ public class DeviceController {
         return ResponseEntity.ok(health);
     }
     // Endpoint to get the private key of a device only for internal use
-//    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
     @GetMapping("/internal/device/{deviceId}/private-key")
     @Operation(
             summary = "Get device private key (internal use)",
@@ -178,10 +184,12 @@ public class DeviceController {
             }
     )
     public ResponseEntity<String> getPrivateKey(@PathVariable String deviceId) {
-        String key = redisTemplate.opsForValue().get("device:privateKey:" + deviceId);
-
-        if (key == null) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(key);
+        PrivateKey privateKey = keyStoreService.getPrivateKey(deviceId);
+        if (privateKey == null) {
+            return ResponseEntity.notFound().build();
+        }
+        String privateKeyPem = cryptoService.toPemFormat(privateKey, false);
+        return ResponseEntity.ok(privateKeyPem);
     }
 
 }

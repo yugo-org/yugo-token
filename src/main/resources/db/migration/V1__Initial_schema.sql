@@ -7,7 +7,7 @@ CREATE TABLE tap_devices (
                              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                              device_id VARCHAR(100) UNIQUE NOT NULL,
                              device_name VARCHAR(100),
-                             bus_id UUID NOT NULL REFERENCES buses(id),
+                             vehicle_id UUID NOT NULL,
                              public_key TEXT NOT NULL,
                              curve_type VARCHAR(50) NOT NULL DEFAULT 'P-256',
                              key_version INTEGER NOT NULL DEFAULT 1,
@@ -19,7 +19,7 @@ CREATE TABLE tap_devices (
 );
 
 CREATE INDEX idx_tap_devices_active ON tap_devices (is_active);
-CREATE INDEX idx_tap_devices_bus_id ON tap_devices (bus_id);
+CREATE INDEX idx_tap_devices_vehicle_id ON tap_devices (vehicle_id);
 CREATE INDEX idx_tap_devices_active ON tap_devices (is_active);
 
 -- User Tokens Table
@@ -55,14 +55,6 @@ CREATE TABLE audit_logs (
                             PRIMARY KEY (id, occurred_at)
 ) PARTITION BY RANGE (occurred_at);
 
-CREATE TABLE buses (
-                       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                       bus_number VARCHAR(50) UNIQUE NOT NULL,
-                       name VARCHAR(100) NOT NULL,
-                       route_id UUID,
-                       description TEXT,
-                       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
 
 -- Create default partition
 CREATE TABLE audit_logs_default PARTITION OF audit_logs DEFAULT;

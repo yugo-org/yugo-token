@@ -5,10 +5,8 @@ import com.yugo.common.dto.token.device.DeviceRegisterResponse;
 import com.yugo.common.dto.token.device.TapDeviceDTO;
 import com.yugo.token.exception.DeviceAlreadyExistsException;
 import com.yugo.token.exception.DeviceNotFoundException;
-import com.yugo.token.model.Bus;
 import com.yugo.token.model.ProvisionToken;
 import com.yugo.token.model.TapDevice;
-import com.yugo.token.repository.BusRepository;
 import com.yugo.token.repository.ProvisionTokenRepository;
 import com.yugo.token.repository.TapDeviceRepository;
 import com.yugo.token.util.GeoUtils;
@@ -34,7 +32,6 @@ public class DeviceService {
 
     private final ProvisionTokenRepository provisionTokenRepository;
 
-    private final BusRepository busRepository;
 
     @Transactional
     public DeviceRegisterResponse registerDevice(@Valid DeviceRegisterRequest request) {
@@ -63,18 +60,12 @@ public class DeviceService {
         // Store private key as plain text in Redis
         deviceKeyStoreService.storePrivateKey(request.getDeviceId(), privateKeyPem);
 
-        // Fetch bus ID
-        UUID busId = UUID.fromString(request.getBusId());
-        Bus bus = busRepository.findById(busId)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid bus ID"));
-
-
 
 
         TapDevice device = TapDevice.builder()
                 .deviceId(request.getDeviceId())
                 .deviceName(request.getDeviceName())
-                .bus(bus)
+                .vehicleId(UUID.fromString(request.getVehicleId()))
                 .publicKey(publicKeyPem)
                 .curveType(request.getCurveType())
                 .isActive(true)
@@ -144,7 +135,7 @@ public class DeviceService {
                         .id(device.getId())
                         .deviceId(device.getDeviceId())
                         .deviceName(device.getDeviceName())
-                        .busId(device.getBus().getId())
+                        .vehicleId(device.getVehicleId())
                         .publicKey(device.getPublicKey())
                         .curveType(device.getCurveType())
                         .keyVersion(device.getKeyVersion())

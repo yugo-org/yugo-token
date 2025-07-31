@@ -32,7 +32,7 @@ public class QrTokenController {
     public ResponseEntity<Map<String, String>> generate(@RequestParam UUID userId) {
 
         //purpose will be set as user already in trip or not, for now let it be "entry"
-        String token = qrTokenService.generateQrToken(userId, "entry", 180);
+        String token = qrTokenService.generateQrToken(userId, "entry", 60);
         return ResponseEntity.ok(Map.of("token", token));
     }
 

@@ -30,9 +30,8 @@ public class TapDevice {
     @Column(name = "device_name")
     private String deviceName;
 
-    @ManyToOne
-    @JoinColumn(name = "bus_id", nullable = false)
-    private Bus bus;
+    @Column(name = "vehicle_id", nullable = false)
+    private UUID vehicleId;
 
     @Column(name = "public_key", nullable = false, columnDefinition = "TEXT")
     private String publicKey;
