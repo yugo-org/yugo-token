@@ -33,6 +33,7 @@ public class QrTokenController {
 
         //purpose will be set as user already in trip or not, for now let it be "entry"
         String token = qrTokenService.generateQrToken(userId, "entry", 60);
+        System.out.println("Generated QR token: " + token);
         return ResponseEntity.ok(Map.of("token", token));
     }
 
@@ -48,6 +49,7 @@ public class QrTokenController {
             })
     @PostMapping("/validate")
     public ResponseEntity<Map<String, String>> validate(@RequestBody Map<String, String> body) {
+        System.out.println("Validating QR token: " + body);
         String token = body.get("token");
         UUID uid = qrTokenService.validateQrToken(token);
         return ResponseEntity.ok(Map.of("status", "valid", "userId", uid.toString()));

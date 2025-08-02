@@ -20,4 +20,6 @@ public interface TapDeviceRepository extends JpaRepository<TapDevice, UUID> {
 
     boolean existsByDeviceId(String deviceId);
 
+
+    TapDevice findByVehicleId(UUID vehicleId);
 }

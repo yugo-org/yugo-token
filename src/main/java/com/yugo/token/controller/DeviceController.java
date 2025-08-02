@@ -86,7 +86,7 @@ public class DeviceController {
         ));
     }
 
-    @GetMapping("/{deviceId}")
+    @GetMapping("/device/{deviceId}")
     @Operation(
             summary = "Get device details",
             description = "Retrieves details of a device by its ID.",
@@ -121,6 +121,33 @@ public class DeviceController {
 
         return ResponseEntity.ok(deviceDTO);
     }
+
+
+    @GetMapping("/{vehicleId}")
+    @Operation(
+            summary = "Get devices by vehicle ID",
+            description = "Retrieves all devices associated with a specific vehicle ID.",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "List of devices for the vehicle",
+                            content = @Content(schema = @Schema(implementation = DeviceRegisterResponse.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No devices found for the vehicle"
+                    )
+            }
+    )
+    public ResponseEntity<TapDeviceDTO> getDevicesByVehicleId(@PathVariable UUID vehicleId) {
+        TapDeviceDTO devices = deviceService.getDevicesByVehicleId(vehicleId);
+        if (devices == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(devices);
+    }
+
+
     @DeleteMapping("/{deviceId}")
 //    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
     @Operation(
@@ -168,7 +195,7 @@ public class DeviceController {
     }
     // Endpoint to get the private key of a device only for internal use
     @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
-    @GetMapping("/internal/device/{deviceId}/private-key")
+    @GetMapping("/internal/device/{vehicleId}/private-key")
     @Operation(
             summary = "Get device private key (internal use)",
             description = "Retrieves the private key of a device. Internal use only.",
@@ -184,6 +211,8 @@ public class DeviceController {
             }
     )
     public ResponseEntity<String> getPrivateKey(@PathVariable String deviceId) {
+
+
         PrivateKey privateKey = keyStoreService.getPrivateKey(deviceId);
         if (privateKey == null) {
             return ResponseEntity.notFound().build();

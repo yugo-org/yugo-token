@@ -146,4 +146,26 @@ public class DeviceService {
                         .build())
                 .toList();
     }
+
+    public TapDeviceDTO getDevicesByVehicleId(UUID vehicleId) {
+        TapDevice devices = tapDeviceRepository.findByVehicleId(vehicleId);
+        if (devices == null) {
+            throw new DeviceNotFoundException("No devices found for vehicle ID: " + vehicleId);
+        }
+        return TapDeviceDTO.builder()
+                .id(devices.getId())
+                .deviceId(devices.getDeviceId())
+                .deviceName(devices.getDeviceName())
+                .vehicleId(devices.getVehicleId())
+                .publicKey(devices.getPublicKey())
+                .curveType(devices.getCurveType())
+                .keyVersion(devices.getKeyVersion())
+                .hsmKeyIdentifier(devices.getHsmKeyIdentifier())
+                .isActive(devices.isActive())
+                .createdAt(devices.getCreatedAt())
+                .updatedAt(devices.getUpdatedAt())
+                .build();
+
+
+    }
 }

@@ -35,6 +35,4 @@ public class TokenGenerateRequest {
     private String source = "NFC"; // default NFC, can be QR or other sources
 
 
-
-
 }
