@@ -216,8 +216,6 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
-
-
     <build>
         <finalName>yugo-token</finalName>
         <plugins>
