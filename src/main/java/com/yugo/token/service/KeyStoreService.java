@@ -20,6 +20,8 @@ public class KeyStoreService {
 
     private static final String VAULT_PATH_PREFIX = "device/privateKey/";
     private static final String VAULT_GLOBAL_KEY = "global/privateKey";
+    private static final String VAULT_QR_PRIVATE_KEY = "qr/privateKey";
+    private static final String VAULT_QR_PUBLIC_KEY = "qr/publicKey";
 
     private VaultKeyValueOperations kvOps() {
         VaultOperations vaultOperations = vaultOperationsProvider.getIfAvailable();
@@ -27,6 +29,36 @@ public class KeyStoreService {
             throw new IllegalStateException("Vault is disabled or not configured for yugo-token");
         }
         return vaultOperations.opsForKeyValue("secret", VaultKeyValueOperationsSupport.KeyValueBackend.KV_2);
+    }
+
+
+    public String getQrPrivateKeyPem() {
+        return getRequiredPem(VAULT_QR_PRIVATE_KEY, "QR private key");
+    }
+
+    public String getQrPublicKeyPem() {
+        return getRequiredPem(VAULT_QR_PUBLIC_KEY, "QR public key");
+    }
+
+    public boolean hasQrKeyPair() {
+        return hasSecretKey(VAULT_QR_PRIVATE_KEY) && hasSecretKey(VAULT_QR_PUBLIC_KEY);
+    }
+
+    private boolean hasSecretKey(String path) {
+        var secret = kvOps().get(path);
+        Map<String, Object> data = (secret != null) ? secret.getData() : null;
+        return data != null && data.containsKey("key");
+    }
+
+    private String getRequiredPem(String path, String label) {
+        var secret = kvOps().get(path);
+        Map<String, Object> data = (secret != null) ? secret.getData() : null;
+
+        if (data == null || !data.containsKey("key")) {
+            throw new IllegalStateException(label + " not found in Vault");
+        }
+
+        return (String) data.get("key");
     }
 
     public void storePrivateKey(String deviceId, String privateKeyPem) {

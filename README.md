@@ -252,6 +252,35 @@ The expected verification steps after the QR migration are:
 4. validate the generated QR token successfully
 5. verify existing device-token flows still work
 
+### VPS cutover commands for QR keys
+
+If the QR PEM files are only available locally and are gitignored, seed Vault from a trusted machine before recreating `yugo-token` on the VPS.
+
+From a machine that has the real PEM files:
+
+```bash
+PRIVATE_KEY=$(cat yugo-token/src/main/resources/keys/qr/qr-private.pem)
+PUBLIC_KEY=$(cat yugo-token/src/main/resources/keys/qr/qr-public.pem)
+```
+
+On the VPS, write them into Vault:
+
+```bash
+docker exec -i yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; export VAULT_TOKEN=<root-token>; vault kv put secret/qr/privateKey key="$PRIVATE_KEY"'
+docker exec -i yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; export VAULT_TOKEN=<root-token>; vault kv put secret/qr/publicKey key="$PUBLIC_KEY"'
+```
+
+Then recreate the token service:
+
+```bash
+docker compose up -d --force-recreate yugo-token
+```
+
+Check logs for:
+
+- `Loaded QR private key from Vault`
+- `Loaded QR public key from Vault`
+
 ## Current Limitation
 
 QR PEM keys are still file-based today. Vault is already the source of truth for device private keys, but QR signing has not yet been moved over.
