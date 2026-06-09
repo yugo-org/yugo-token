@@ -1,6 +1,7 @@
 package com.yugo.token.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.vault.core.VaultOperations;
 import org.springframework.vault.core.VaultKeyValueOperations;
@@ -15,12 +16,16 @@ import java.util.Map;
 public class KeyStoreService {
 
     private final CryptoService cryptoService;
-    private final VaultOperations vaultOperations;
+    private final ObjectProvider<VaultOperations> vaultOperationsProvider;
 
     private static final String VAULT_PATH_PREFIX = "device/privateKey/";
     private static final String VAULT_GLOBAL_KEY = "global/privateKey";
 
     private VaultKeyValueOperations kvOps() {
+        VaultOperations vaultOperations = vaultOperationsProvider.getIfAvailable();
+        if (vaultOperations == null) {
+            throw new IllegalStateException("Vault is disabled or not configured for yugo-token");
+        }
         return vaultOperations.opsForKeyValue("secret", VaultKeyValueOperationsSupport.KeyValueBackend.KV_2);
     }
 
