@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "tap_devices", indexes = {
-        @Index(name = "idx_tap_devices_bus_id", columnList = "bus_id"),
+        @Index(name = "idx_tap_devices_vehicle_id", columnList = "vehicle_id"),
         @Index(name = "idx_tap_devices_active", columnList = "is_active")
 })
 @Data
