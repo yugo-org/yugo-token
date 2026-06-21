@@ -103,6 +103,12 @@ public class DeviceService {
     }
 
     @Transactional
+    public TapDevice getDeviceByStringId(String deviceId) {
+        return tapDeviceRepository.findByDeviceId(deviceId)
+                .orElseThrow(() -> new DeviceNotFoundException("Device not found: " + deviceId));
+    }
+
+    @Transactional
     public TapDevice getDeviceById(UUID deviceId) {
         TapDevice device = tapDeviceRepository.findById(deviceId)
                 .orElseThrow(() -> new DeviceNotFoundException("Device not found"));

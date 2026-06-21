@@ -102,8 +102,8 @@ public class DeviceController {
                     )
             }
     )
-    public ResponseEntity<TapDeviceDTO> getDevice(@PathVariable UUID deviceId) {
-        TapDevice device = deviceService.getDeviceById(deviceId);
+    public ResponseEntity<TapDeviceDTO> getDevice(@PathVariable String deviceId) {
+        TapDevice device = deviceService.getDeviceByStringId(deviceId);
 
         TapDeviceDTO deviceDTO = TapDeviceDTO.builder()
                 .id(device.getId())
