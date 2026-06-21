@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.net.InetAddress;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -25,7 +26,7 @@ public class AuditService {
         Map<String, Object> metadata = new HashMap<>();
         metadata.put("device_id", deviceId);
         metadata.put("user_id", userId != null ? userId.toString() : "anonymous");
-        metadata.put("token_hash", tokenHash != null ? new String(tokenHash) : "null");
+        metadata.put("token_hash", tokenHash != null ? HexFormat.of().formatHex(tokenHash) : "null");
 
          // Create an audit log entry
         AuditLog log = AuditLog.builder()
@@ -46,7 +47,7 @@ public class AuditService {
         Map<String, Object> metadata = new HashMap<>();
         metadata.put("device_id", deviceId);
         metadata.put("user_id", userId != null ? userId.toString() : "anonymous");
-        metadata.put("token_hash", tokenHash != null ? new String(tokenHash) : "null");
+        metadata.put("token_hash", tokenHash != null ? HexFormat.of().formatHex(tokenHash) : "null");
         metadata.put("reason", reason);
 
         AuditLog log = AuditLog.builder()
@@ -69,7 +70,7 @@ public class AuditService {
         Map<String, Object> metadata = new HashMap<>();
         metadata.put("device_id", deviceId);
         metadata.put("user_id", userId != null ? userId.toString() : "anonymous");
-        metadata.put("token_hash", tokenHash != null ? new String(tokenHash) : "null");
+        metadata.put("token_hash", tokenHash != null ? HexFormat.of().formatHex(tokenHash) : "null");
         metadata.put("revoked_by", revokedBy);
         metadata.put("reason", reason);
         AuditLog log = AuditLog.builder()

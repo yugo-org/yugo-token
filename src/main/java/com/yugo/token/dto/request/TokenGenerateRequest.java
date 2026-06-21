@@ -19,9 +19,9 @@ public class TokenGenerateRequest {
     @NotNull(message = "User ID cannot be null")
     private UUID userId;
 
-    @Schema(description = "Device ID for which the token is generated", required = true, example = "123e4567-e89b-12d3-a456-426614174001")
-    @NotNull(message = "Device ID cannot be blank")
-    private UUID deviceId;
+    @Schema(description = "Device ID for which the token is generated", required = true, example = "conductor-001")
+    @NotBlank(message = "Device ID cannot be blank")
+    private String deviceId;
 
     // privateKeyPem usually NOT here for prod! IT will locally be satroed in the tapping device
     @Schema(description = "Private key in PEM format for signing the token, should not be here in prod", required = true)

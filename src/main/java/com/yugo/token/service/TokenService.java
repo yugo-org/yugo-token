@@ -140,11 +140,11 @@ public class TokenService {
     }
 
     @Transactional
-    public String generateToken(UUID userId, UUID deviceId, long validityInSeconds, String source) {
+    public String generateToken(UUID userId, String deviceId, long validityInSeconds, String source) {
         try {
-            // 1. Fetch the device
-            TapDevice device = tapDeviceRepository.findById(deviceId)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Device not found"));
+            // 1. Fetch the device by human-readable deviceId string
+            TapDevice device = tapDeviceRepository.findByDeviceId(deviceId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Device not found: " + deviceId));
 
             if (!device.isActive()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Device is not active");
@@ -154,16 +154,16 @@ public class TokenService {
             String nonce = UUID.randomUUID().toString();
 
             // 2. Generate the token string
-            String rawToken = tokenGenerator.generateToken(device, userId, validityInSeconds, nonce, source );
+            String rawToken = tokenGenerator.generateToken(device, userId, validityInSeconds, nonce, source);
 
             // 3. Hash the token using SHA-256
             byte[] tokenHash = hashUtils.sha256(rawToken);
 
-            // 4. Store in user_tokens table
+            // 4. Store in user_tokens table (use device JPA pk for FK)
             UserToken userToken = UserToken.builder()
                     .tokenHash(tokenHash)
                     .userId(userId)
-                    .deviceId(deviceId)
+                    .deviceId(device.getId())
                     .issuedAt(Instant.now())
                     .expiresAt(Instant.now().plusSeconds(validityInSeconds))
                     .nonce(UUID.fromString(nonce))
@@ -172,7 +172,7 @@ public class TokenService {
             userTokenRepository.save(userToken);
 
             // 5. Log success in audit logs
-            auditService.logValidationSuccess(userId, deviceId.toString(), tokenHash);
+            auditService.logValidationSuccess(userId, deviceId, tokenHash);
 
             // 6. Return raw token to caller (mobile app/backend client)
             return rawToken;
