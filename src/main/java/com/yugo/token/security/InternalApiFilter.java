@@ -20,7 +20,8 @@ public class InternalApiFilter extends OncePerRequestFilter {
 
     private static final String HEADER = "X-Internal-Secret";
     private static final List<String> INTERNAL_PATHS = List.of(
-            "/api/token/hold/generate"
+            "/api/token/hold/generate",
+            "/api/devices/internal/**"
     );
     private static final AntPathMatcher MATCHER = new AntPathMatcher();
 

@@ -194,7 +194,7 @@ public class DeviceController {
         return ResponseEntity.ok(health);
     }
     // Endpoint to get the private key of a device only for internal use
-    @PreAuthorize("hasRole('ADMIN') or hasRole('OPERATOR')")
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/internal/device/{vehicleId}/private-key")
     @Operation(
             summary = "Get device private key (internal use)",
