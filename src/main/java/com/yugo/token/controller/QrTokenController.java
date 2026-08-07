@@ -29,11 +29,11 @@ public class QrTokenController {
                     @ApiResponse(responseCode = "401", description = "Unauthorized")
             })
     @PostMapping("/generate")
-    public ResponseEntity<Map<String, String>> generate(@RequestParam UUID userId) {
-
-        //purpose will be set as user already in trip or not, for now let it be "entry"
+    public ResponseEntity<Map<String, String>> generate(
+            @RequestHeader("X-User-Id") UUID userId) {
+        // The passenger is the authenticated caller — take the id from the gateway
+        // header, never a spoofable request param.
         String token = qrTokenService.generateQrToken(userId, "entry", 60);
-        System.out.println("Generated QR token: " + token);
         return ResponseEntity.ok(Map.of("token", token));
     }
 
