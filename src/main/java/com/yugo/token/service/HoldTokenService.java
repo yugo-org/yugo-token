@@ -1,6 +1,8 @@
 package com.yugo.token.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yugo.token.exception.InvalidTokenException;
 import com.yugo.token.exception.TokenGenerationException;
 import com.yugo.token.util.QrCryptoUtils;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.security.PrivateKey;
+import java.security.PublicKey;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
@@ -21,6 +24,7 @@ import java.util.UUID;
 public class HoldTokenService {
 
     private final PrivateKey qrPrivateKey;
+    private final PublicKey qrPublicKey;
     private final ObjectMapper objectMapper;
 
     /**
@@ -62,6 +66,46 @@ public class HoldTokenService {
         } catch (Exception e) {
             log.error("Hold token generation failed for user={} hold={}", userId, holdId, e);
             throw new TokenGenerationException("Hold token generation failed");
+        }
+    }
+
+    /**
+     * Verify a ticket token: ECDSA signature + expiry + type. Unlike a one-shot QR token
+     * a ticket is presented many times until its value is spent, so there is no
+     * replay/nonce check here — the draw-down against the hold is what bounds usage.
+     */
+    public com.yugo.token.dto.response.HoldTokenClaims verifyHoldToken(String token) {
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) {
+                throw new InvalidTokenException("Invalid ticket format");
+            }
+            String signingInput = parts[0] + "." + parts[1];
+            byte[] sigBytes = Base64.getUrlDecoder().decode(parts[2]);
+
+            if (!QrCryptoUtils.verifyConcat(signingInput, sigBytes, qrPublicKey)) {
+                throw new InvalidTokenException("Ticket signature is not valid");
+            }
+
+            JsonNode p = objectMapper.readTree(Base64.getUrlDecoder().decode(parts[1]));
+            if (!"HOLD".equals(p.path("src").asText())) {
+                throw new InvalidTokenException("Not a ticket token");
+            }
+            long exp = p.path("exp").asLong();
+            if (exp > 0 && Instant.now().getEpochSecond() > exp) {
+                throw new InvalidTokenException("Ticket has expired");
+            }
+            return new com.yugo.token.dto.response.HoldTokenClaims(
+                    UUID.fromString(p.path("uid").asText()),
+                    UUID.fromString(p.path("hid").asText()),
+                    new BigDecimal(p.path("amt").asText("0")),
+                    p.path("iat").asLong(),
+                    exp);
+        } catch (InvalidTokenException e) {
+            throw e;
+        } catch (Exception e) {
+            log.warn("Ticket verification failed: {}", e.getMessage());
+            throw new InvalidTokenException("Ticket could not be verified");
         }
     }
 }

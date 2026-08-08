@@ -33,7 +33,8 @@ public class QrTokenController {
             @RequestHeader("X-User-Id") UUID userId) {
         // The passenger is the authenticated caller — take the id from the gateway
         // header, never a spoofable request param.
-        String token = qrTokenService.generateQrToken(userId, "entry", 60);
+        // 5 minutes: long enough to board a crowded bus, short enough to limit replay.
+        String token = qrTokenService.generateQrToken(userId, "entry", 300);
         return ResponseEntity.ok(Map.of("token", token));
     }
 

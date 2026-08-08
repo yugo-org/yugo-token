@@ -44,4 +44,20 @@ public class HoldTokenController {
                 .expiresAt(exp)
                 .build();
     }
+
+    @PostMapping("/verify")
+    @Operation(
+        summary = "Verify a ticket token",
+        description = """
+            Verifies an ECDSA-signed ticket (HOLD) token and returns its claims.
+            Called by yugo-trip when a conductor scans a passenger's offline ticket —
+            the passenger may have been offline for days, the operator is online.
+            A ticket is presented repeatedly until its value is spent, so there is no
+            one-time replay check; the hold draw-down bounds usage.
+            """
+    )
+    public com.yugo.token.dto.response.HoldTokenClaims verifyHoldToken(
+            @RequestBody java.util.Map<String, String> body) {
+        return holdTokenService.verifyHoldToken(body.get("token"));
+    }
 }
