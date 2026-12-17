@@ -41,3 +41,6 @@ src/main/resources/keys
 DONOTREADME.md
 
 .DS_Store
+
+# Local Vault storage
+vault-data/
