@@ -11,6 +11,8 @@ QR codes, offline tickets and tap-device keys for Yugo.
 
 `yugo-token` issues and verifies the signed credentials used to pay a fare: short-lived rider QR codes, offline travel tickets backed by a wallet hold, and tokens signed with per-device keys. [yugo-wallet](https://github.com/yugo-org/yugo-wallet) requests tickets from it and [yugo-trip](https://github.com/yugo-org/yugo-trip) asks it to verify what a conductor scans.
 
+[Yugo overview](https://github.com/yugo-org) · [Architecture](https://github.com/yugo-org#architecture) · [Run the platform](https://github.com/yugo-org/yugo-infra)
+
 ## Architecture
 
 ```mermaid
