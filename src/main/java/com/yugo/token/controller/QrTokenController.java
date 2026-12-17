@@ -50,7 +50,6 @@ public class QrTokenController {
             })
     @PostMapping("/validate")
     public ResponseEntity<Map<String, String>> validate(@RequestBody Map<String, String> body) {
-        System.out.println("Validating QR token: " + body);
         String token = body.get("token");
         UUID uid = qrTokenService.validateQrToken(token);
         return ResponseEntity.ok(Map.of("status", "valid", "userId", uid.toString()));
