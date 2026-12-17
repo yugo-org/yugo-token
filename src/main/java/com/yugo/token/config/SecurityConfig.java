@@ -31,6 +31,11 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/api/token/hold/generate").permitAll()  // guarded by InternalApiFilter
+                        // Roles mirror the gateway's RoleFilter so direct access is no weaker.
+                        .requestMatchers("/api/token", "/api/token/audit-logs",
+                                "/api/v1/token/provision/mifare/**").hasAnyRole("ADMIN", "INTERNAL")
+                        .requestMatchers("/api/token/revoke", "/api/devices", "/api/devices/**")
+                                .hasAnyRole("ADMIN", "OPERATOR", "CONDUCTOR", "DRIVER", "INTERNAL")
                         .requestMatchers("/api/token/**").authenticated()
                         .anyRequest().authenticated()
                 )

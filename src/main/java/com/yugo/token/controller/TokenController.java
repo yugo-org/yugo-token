@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,7 +32,6 @@ public class TokenController {
 
     private final TokenService tokenService;
     private final RevocationService revocationService;
-    private final RedisTemplate<String, String> redisTemplate;
     private final CryptoService cryptoService;
     private final AuditService auditService;
 
@@ -116,28 +114,6 @@ public class TokenController {
         return ResponseEntity.ok("Token revoked successfully.");
     }
 
-
-    @GetMapping("/debug/redis/nonce")
-    @Operation(
-            summary = "Check nonce in Redis",
-            description = "Checks if a nonce exists in Redis for the given JTI.",
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Nonce check result"
-                    )
-            }
-    )
-    public ResponseEntity<?> checkNonce(@RequestParam String jti) {
-        String key = "token_nonce:" + jti;
-        String value = redisTemplate.opsForValue().get(key);
-        if(value != null) {
-            value = "Nonce exists: " + value;
-        } else {
-            value = "Nonce not found for JTI: " + jti;
-        }
-        return ResponseEntity.ok(Map.of("value", value));
-    }
 
     @GetMapping("/actuator/health")
     @Operation(

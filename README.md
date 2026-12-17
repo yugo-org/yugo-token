@@ -1,286 +1,132 @@
-# yugo-token service
+# yugo-token
 
-`yugo-token` issues and validates QR tokens and device-signed trip tokens for the Yugo platform.
+QR codes, offline tickets and tap-device keys for Yugo.
 
-## What This Service Depends On
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot 3.5](https://img.shields.io/badge/Spring_Boot-3.5-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
+![Vault](https://img.shields.io/badge/HashiCorp_Vault-000000?logo=vault&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
-At runtime, this service depends on:
+`yugo-token` issues and verifies the signed credentials used to pay a fare: short-lived rider QR codes, offline travel tickets backed by a wallet hold, and tokens signed with per-device keys. [yugo-wallet](https://github.com/yugo-org/yugo-wallet) requests tickets from it and [yugo-trip](https://github.com/yugo-org/yugo-trip) asks it to verify what a conductor scans.
 
-- PostgreSQL
-- Redis
-- Eureka
-- HashiCorp Vault
+## Architecture
 
-In the centralized stack, all of these are started from the root `docker-compose.yml`.
-
-## Key Management Model
-
-This service currently uses two different key systems.
-
-### 1. QR token signing keys
-
-Files:
-
-- `src/main/resources/keys/qr/qr-private.pem`
-- `src/main/resources/keys/qr/qr-public.pem`
-
-Used by:
-
-- `QrKeyConfig`
-- `QrTokenService`
-
-Purpose:
-
-- sign QR tokens
-- verify QR tokens
-
-Current state:
-
-- these are still file-based
-- they are suitable for local development
-- the private key should be moved to Vault for production hardening
-
-### 2. Device private keys
-
-Used by:
-
-- `DeviceService`
-- `KeyStoreService`
-- `TokenGenerator`
-
-Purpose:
-
-- when a tap device is registered, the service generates a per-device ECDSA keypair
-- the public key is stored in PostgreSQL
-- the private key is stored in Vault under `secret/device/privateKey/<deviceId>`
-- later, trip/device tokens are signed using that Vault-backed private key
-
-This means Vault is not optional for full device-token functionality.
-
-## Centralized Docker Compose Setup
-
-This repository is no longer expected to run with its own standalone compose setup.
-
-Use the root project compose file from the parent `yugo/` directory.
-
-### Required root `.env` entries
-
-At minimum, the root `.env` must provide:
-
-```env
-TOKEN_DB_USERNAME=yugo_token_user
-TOKEN_DB_PASSWORD=yugo_token_password
-JWT_SECRET=...
-EUREKA_USER=eureka
-EUREKA_PASSWORD=...
-VAULT_ENABLED=true
-VAULT_URI=http://yugo-vault:8202
-VAULT_TOKEN=<vault-root-or-app-token>
+```mermaid
+flowchart LR
+    P[Passenger app] -->|QR code| K[yugo-token]
+    W[yugo-wallet] -->|issue hold ticket| K
+    T[yugo-trip] -->|verify QR, ticket, device| K
+    K --> DB[(PostgreSQL)]
+    K -->|nonces, revocation| R[(Redis)]
+    K -->|private keys| V[(Vault)]
 ```
 
-The service also expects Redis and Postgres to be reachable through the centralized network.
+## Features
 
-## Local Or VPS Startup Flow
+- ECDSA P-256 signed rider QR codes, valid for 5 minutes
+- Signed hold tickets that can be checked against the public key without a backend call
+- Tap device registration with a per-device key pair; private keys are stored in Vault
+- Device provisioning tokens and MIFARE card provisioning
+- Token revocation and audit logs
 
-Run these commands from the root `yugo/` directory, not from inside `yugo-token/`.
+## Tech stack
 
-### 1. Build the service image
+Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA, PostgreSQL, Redis, Spring Cloud Vault, Bouncy Castle, JJWT, Eureka, springdoc-openapi.
+
+## Getting started
+
+### Prerequisites
+
+- JDK 21 and Maven (for `yugo-commons`)
+- PostgreSQL with PostGIS (create the `yugo_token` schema; Hibernate creates the tables), and Redis
+- HashiCorp Vault for device keys
+- An EC P-256 key pair for QR signing, in Vault or as PEM files
+
+### Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DB_URL` | `jdbc:postgresql://.../yugodb?currentSchema=yugo_token,public` (see config) | JDBC URL |
+| `DB_USERNAME` | required | Database user |
+| `DB_PASSWORD` | required | Database password |
+| `JWT_SECRET` | required | Base64 secret used to verify user JWTs |
+| `INTERNAL_SECRET` | required | Shared secret for service-to-service calls |
+| `REDIS_HOST / REDIS_PORT` | `yugo-redis` / `6379` | Redis |
+| `VAULT_ENABLED` | `false` | Turn on Vault |
+| `SPRING_CLOUD_VAULT_URI` | Spring Cloud Vault default | Vault address |
+| `SPRING_CLOUD_VAULT_TOKEN` | none | Vault token |
+| `QR_KEYS_PRIVATE / QR_KEYS_PUBLIC` | `classpath:keys/qr/*.pem` | PEM fallback locations |
+| `EUREKA_HOST` | `yugo-eureka` | Eureka host |
+| `EUREKA_USER / EUREKA_PASSWORD` | set your own | Eureka credentials |
+
+### Keys
+
+Generate a QR signing pair for local use. `src/main/resources/keys` is gitignored; never commit key files.
 
 ```bash
-docker compose build --no-cache yugo-token
+mkdir -p src/main/resources/keys/qr
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out src/main/resources/keys/qr/qr-private.pem
+openssl pkey -in src/main/resources/keys/qr/qr-private.pem -pubout -out src/main/resources/keys/qr/qr-public.pem
 ```
 
-### 2. Start infrastructure
+With Vault enabled, the service uses a KV v2 engine mounted at `yugo`. It reads `qr/privateKey` and `qr/publicKey` (field `key`) first and falls back to the PEM files. Device private keys are written to `device/privateKey/<deviceId>`.
 
 ```bash
-docker compose up -d yugo-postgres yugo-redis yugo-eureka yugo-vault
+vault secrets enable -path=yugo kv-v2
+vault kv put yugo/qr/privateKey key=@src/main/resources/keys/qr/qr-private.pem
+vault kv put yugo/qr/publicKey key=@src/main/resources/keys/qr/qr-public.pem
 ```
 
-### 3. Initialize Vault once per fresh `vault_data` volume
+`vault-config.hcl` is a development server config (file storage, TLS disabled).
+
+### Run
 
 ```bash
-docker exec -it yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; vault operator init'
+git clone https://github.com/yugo-org/yugo-commons
+git clone https://github.com/yugo-org/yugo-token
+(cd yugo-commons && mvn install -DskipTests)
+cd yugo-token
+./mvnw spring-boot:run
 ```
 
-Save the generated:
+The service listens on port `8084`; Swagger UI is at `/docs`.
 
-- unseal keys
-- root token
-
-### 4. Unseal Vault after each Vault restart
-
-Use any 3 keys if Vault was initialized with 5 shares and threshold 3:
+The Dockerfile expects the parent directory as build context, with `yugo-commons` and `yugo-token` side by side:
 
 ```bash
-docker exec -it yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; vault operator unseal <key1>'
-docker exec -it yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; vault operator unseal <key2>'
-docker exec -it yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; vault operator unseal <key3>'
+docker build -f yugo-token/Dockerfile -t yugo-token .
 ```
 
-### 5. Enable KV v2 once for a fresh Vault
+## API
 
-```bash
-docker exec -it yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; export VAULT_TOKEN=<root-token>; vault secrets enable -path=secret kv-v2'
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/token/qr/generate`, `/api/token/qr/validate` | Rider QR codes |
+| POST | `/api/token/hold/generate`, `/api/token/hold/verify` | Offline tickets (`generate` needs `X-Internal-Secret`) |
+| POST | `/api/token/generate`, `/api/token/validate`, `/api/token/revoke` | Device-signed tokens |
+| POST | `/api/devices/register` | Register a tap device |
+| GET/DELETE | `/api/devices/...` | Look up, health-check and remove devices |
+| GET/POST/PATCH | `/api/devices/admin/provision-tokens` | Provisioning tokens |
+| GET/POST/DELETE | `/api/v1/token/provision/mifare` | MIFARE cards (admin) |
+
+## Project layout
+
+```
+src/main/java/com/yugo/token/
+  controller/  service/  security/
+  model/  repository/  dto/
+  config/  util/
+src/main/resources/
+  application.properties
+  db/migration/
 ```
 
-### 6. Put the real Vault token into the root `.env`
+## Part of Yugo
 
-```env
-VAULT_TOKEN=<root-token>
-```
+Yugo is a smart public transit platform for Kathmandu: NFC/QR fare payment and live bus tracking. See all repositories at [github.com/yugo-org](https://github.com/yugo-org).
 
-### 7. Recreate the token service
+## License
 
-```bash
-docker compose up -d --force-recreate yugo-token
-```
-
-## Verification
-
-### Check Vault status
-
-```bash
-docker exec -it yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; vault status'
-```
-
-Expected:
-
-- `Initialized: true`
-- `Sealed: false`
-
-### Check token service logs
-
-```bash
-docker logs -f yugo-token
-```
-
-You should not see:
-
-- Vault bean creation failures
-- Vault authentication failures
-- database authentication failures
-
-## Functional Flow To Test
-
-### 1. Create a provision token
-
-Endpoint:
-
-- `POST /api/devices/admin/provision-tokens`
-
-### 2. Register a device
-
-Endpoint:
-
-- `POST /api/devices/register`
-
-This step should cause the device private key to be written into Vault.
-
-### 3. Generate a token using that device
-
-This should read the private key back from Vault and sign successfully.
-
-If Vault is disabled or misconfigured, this is where runtime failures will appear.
-
-## Operational Notes
-
-- If you run `docker compose down -v`, Vault data is deleted and Vault must be initialized again.
-- If Vault restarts without auto-unseal, you must unseal it again.
-- The application itself does not require manual `vault login` as long as `VAULT_TOKEN` is set in the root `.env`.
-- CLI admin commands inside the Vault container require either `vault login` or exporting `VAULT_TOKEN` in that shell.
-
-## Security Rules
-
-- Never commit real Vault unseal keys.
-- Never commit a real Vault root token.
-- Do not keep production values in `DONOTREADME.md` or any tracked file.
-- Treat QR private keys and device private keys as sensitive material.
-
-## Planned QR Key Migration To Vault
-
-The next hardening step is to move QR key management into Vault so both token-signing systems use the same secret backend.
-
-### Target model
-
-Current:
-
-- QR private key: file-based
-- QR public key: file-based
-- device private keys: Vault-backed
-
-Target:
-
-- QR private key: Vault-backed
-- QR public key: Vault-backed or derived/exported from the stored keypair
-- device private keys: Vault-backed
-
-### Proposed Vault paths
-
-Recommended secret paths:
-
-- `secret/qr/privateKey`
-- `secret/qr/publicKey`
-
-Device keys remain at:
-
-- `secret/device/privateKey/<deviceId>`
-
-### Migration sequence
-
-1. Keep the existing PEM files as fallback during the transition.
-2. Add code to read QR keys from Vault first.
-3. If Vault QR keys are missing, fall back to the existing PEM files temporarily.
-4. Write the QR keypair into Vault.
-5. Verify QR generation and validation with Vault-backed keys.
-6. Remove file-based private key dependency after the Vault path is stable.
-
-### Operational change after migration
-
-After QR keys move to Vault:
-
-- `yugo-token` will require Vault not only for device-token flows but also for QR-token flows
-- restarting Vault without unsealing it will block both QR and device signing paths
-- file-based QR private keys should no longer be shipped as the primary production mechanism
-
-### Verification after migration
-
-The expected verification steps after the QR migration are:
-
-1. confirm Vault is initialized and unsealed
-2. confirm QR key secrets exist under the expected paths
-3. generate a QR token successfully
-4. validate the generated QR token successfully
-5. verify existing device-token flows still work
-
-### VPS cutover commands for QR keys
-
-If the QR PEM files are only available locally and are gitignored, seed Vault from a trusted machine before recreating `yugo-token` on the VPS.
-
-From a machine that has the real PEM files:
-
-```bash
-PRIVATE_KEY=$(cat yugo-token/src/main/resources/keys/qr/qr-private.pem)
-PUBLIC_KEY=$(cat yugo-token/src/main/resources/keys/qr/qr-public.pem)
-```
-
-On the VPS, write them into Vault:
-
-```bash
-docker exec -i yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; export VAULT_TOKEN=<root-token>; vault kv put secret/qr/privateKey key="$PRIVATE_KEY"'
-docker exec -i yugo-vault sh -lc 'export VAULT_ADDR=http://127.0.0.1:8202; export VAULT_TOKEN=<root-token>; vault kv put secret/qr/publicKey key="$PUBLIC_KEY"'
-```
-
-Then recreate the token service:
-
-```bash
-docker compose up -d --force-recreate yugo-token
-```
-
-Check logs for:
-
-- `Loaded QR private key from Vault`
-- `Loaded QR public key from Vault`
-
-## Current Limitation
-
-QR PEM keys are still file-based today. Vault is already the source of truth for device private keys, but QR signing has not yet been moved over.
+[MIT](LICENSE)

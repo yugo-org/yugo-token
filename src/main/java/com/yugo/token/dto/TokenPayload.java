@@ -42,7 +42,6 @@ public class TokenPayload {
 
             String padded = base64Payload + "=".repeat((4 - base64Payload.length() % 4) % 4);
             String json = new String(Base64.getUrlDecoder().decode(padded));
-            log.debug("Decoded token JSON: {}", json);
             TokenPayloadRaw raw = mapper.readValue(json, TokenPayloadRaw.class);
 
             TokenPayload payload = new TokenPayload();
@@ -54,7 +53,7 @@ public class TokenPayload {
             payload.setNonce(raw.nonce);
             return payload;
         } catch (Exception e) {
-            log.error("Failed to parse token payload. Base64: {}", base64Payload, e);
+            log.error("Failed to parse token payload", e);
             throw new InvalidTokenException("Invalid token payload" + e.getMessage());
         }
     }
