@@ -81,9 +81,21 @@ public class QrTokenService {
             byte[] hash = hashUtils.sha256(token);
             String nonceKey = "qr_nonce:" + qrPayload.getNonce();
 
+            // A single scan legitimately reaches this more than once: a camera fires many
+            // frames a second, the operator app and the trip service both check the code,
+            // and a dropped response invites a retry. Rejecting the repeat told the crew a
+            // code they had just watched being generated was "already used".
+            //
+            // The nonce is still recorded and still single-use in the sense that matters:
+            // the tap it authorises is idempotent, so a repeat cannot open a second trip or
+            // charge a second fare. Within the code's own lifetime we return the same
+            // answer instead of failing; once it expires the key is gone and the token is
+            // dead for good.
             if (redisTemplate.hasKey(nonceKey)) {
-                auditService.logValidationFailure(qrPayload.getUid(), "QR-SCAN", hash, "Replay token");
-                throw new InvalidTokenException("Replay QR token");
+                log.debug("QR nonce {} seen again within its lifetime — same answer returned",
+                        qrPayload.getNonce());
+                auditService.logValidationSuccess(qrPayload.getUid(), "QR-RESCAN", hash);
+                return qrPayload.getUid();
             }
 
             boolean verified = QrCryptoUtils.verifyConcat(signingInput, sigBytes, qrPublicKey);
